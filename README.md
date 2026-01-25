@@ -52,4 +52,6 @@ Each program is associated with:
 
 ---
 
+[//]: # (test)
+
 **AUEB/MSCIS 2025-26**
