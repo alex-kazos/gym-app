@@ -1,57 +1,266 @@
 # Gym Management System 🏋️‍♂️
 
 ## Project Overview
-The **Gym Management System** aims to organize, manage, and monitor the operation of a modern fitness facility.  
 
-The system handles gym members, their subscriptions, and their participation in individual or group activities, offering tools that improve operational efficiency and enhance member engagement.
+The **Gym Management System** is designed to organize, manage, and monitor the operations of a modern fitness facility. It provides a comprehensive solution for managing gym members, subscriptions, group training programs, and generating business insights.
 
----
-
-## System Objectives
-- Manage gym members and their profiles
-- Track subscriptions and activity participation
-- Record member attendance and workout frequency
-- Encourage consistent exercise habits
-- Automate the management of group training programs
+The system supports online member registration and subscription payments, group program management with flexible participation options, attendance tracking, and detailed analytics for gym owners.
 
 ---
 
-## Member Management
-The system supports:
-- Registration and update of member information
-- Management of active and inactive subscriptions
-- Association of members with individual and group activities
+## Table of Contents
+
+- [Features](#features)
+- [System Roles](#system-roles)
+- [Functional Specifications](#functional-specifications)
+  - [Member Registration](#member-registration)
+  - [Subscription Management](#subscription-management)
+  - [Group Training Programs](#group-training-programs)
+  - [Booking System](#booking-system)
+  - [Attendance Tracking](#attendance-tracking)
+  - [Billing System](#billing-system)
+  - [Notifications and Reminders](#notifications-and-reminders)
+  - [Analytics and Statistics](#analytics-and-statistics)
+- [Domain Model](#domain-model)
+- [Assumptions and Constraints](#assumptions-and-constraints)
 
 ---
 
-## Attendance Tracking
-- Daily attendance logging for gym members
-- Monitoring of workout and non-workout days
-- Analysis of weekly and continuous attendance patterns
+## Features
+
+- **Online Member Registration** – Members can register electronically with approval by the gym owner
+- **Electronic Subscription Payments** – Monthly subscriptions can be paid online
+- **Group Training Program Management** – Support for programs like Yoga, Spinning, and Cross Training
+- **Flexible Group Program Subscriptions** – Monthly subscription or pay-per-attendance options
+- **Attendance Tracking and Analysis** – Monitor member presence and workout patterns
+- **Automated Notifications** – Reminders for inactive members and attendance streaks
+- **Billing Calculation** – Automatic calculation of monthly charges based on base subscription and group program participation
+- **Owner Statistics Dashboard** – Monthly revenue, revenue per program, and peak hours analysis
 
 ---
 
-## Notifications & Reminders
-Based on attendance data, the system can generate:
-- Reminders for members who have been inactive for a specific period (e.g., one week)
-- Notifications for maintaining consistent weekly attendance
-- Feedback aimed at improving members’ exercise habits
+## System Roles
+
+The system supports three primary roles:
+
+| Role            | Description                                                                             |
+| --------------- | --------------------------------------------------------------------------------------- |
+| **Gym Owner**   | Approves member registrations, manages operations, views statistics and revenue reports |
+| **Gym Members** | Register online, manage subscriptions, book group activities, track attendance          |
+| **Trainers**    | Lead group training programs, manage session schedules                                  |
 
 ---
 
-## Group Training Programs
-The system manages group activities such as:
-- Yoga
-- Spinning
-- Cross Training
+## Functional Specifications
 
-Each program is associated with:
-- A specific training area
-- Date and time
-- Maximum participant capacity
+### Member Registration
+
+The registration process is fully **electronic**:
+
+1. A prospective member submits an online registration request containing:
+   - Personal information (name, contact details, address, etc.)
+   - User credentials (username, password)
+   - Preferred subscription type
+
+2. The **gym owner** reviews the registration request and can:
+   - **Approve** – Member gains access to the system
+   - **Reject** – Member receives notification with reason (if provided)
+
+3. Upon approval, the member can:
+   - Log in to their account
+   - Select and pay for subscriptions
+   - Book group activities
+
+> **Note**: No registration is complete until approved by the gym owner.
 
 ---
 
-[//]: # (test)
+### Subscription Management
+
+#### Base Subscription
+
+Each member has a **base monthly subscription** that grants:
+
+- Access to gym facilities
+- Use of gym equipment
+- Attendance tracking benefits
+
+#### Subscription Payment
+
+- All subscription payments are processed **electronically**
+- Members receive invoices based on their calculated monthly charges
+- Payment status is tracked (pending, paid, overdue)
+
+---
+
+### Group Training Programs
+
+The system manages group training programs such as:
+
+- 🧘 **Yoga**
+- 🚴 **Spinning**
+- 💪 **Cross Training**
+
+#### Program Structure
+
+Each **program** consists of one or more **sections (τμήματα)**:
+
+| Attribute    | Description                                  |
+| ------------ | -------------------------------------------- |
+| Program Name | Name of the activity (e.g., Yoga, Spinning)  |
+| Section      | A specific class within the program          |
+| Day of Week  | The day when the section meets               |
+| Time         | The scheduled time for the section           |
+| Location     | The room/area where the activity takes place |
+| Capacity     | Maximum number of participants               |
+| Trainer      | The instructor leading the session           |
+
+#### Subscription Types for Group Programs
+
+Members can participate in group programs through **two subscription models**:
+
+##### 1. Monthly Subscription (Μηνιαία Συνδρομή)
+
+- Member subscribes to a specific **section** of a program
+- Fixed monthly fee regardless of attendance
+- Guaranteed spot in the chosen section
+- Suitable for members with regular schedules
+
+##### 2. Pay-Per-Attendance (Βάσει Προσέλευσης)
+
+- Member books individual spots in any available section
+- Charged based on actual attendance
+- **Attendance fee**: Full fee when member attends
+- **No-show fee**: Reduced fee charged if member books but doesn't attend
+- Flexible option for members with irregular schedules
+
+> **Important**: Members can subscribe to multiple group programs simultaneously, using either subscription model for each.
+
+---
+
+### Booking System
+
+#### For Monthly Subscribers
+
+- Automatically enrolled in their chosen section
+- No need to book individual sessions
+
+#### For Pay-Per-Attendance Members
+
+- Can view available sections and their capacity
+- Submit booking requests for specific sessions
+- System checks availability and confirms booking
+- Can cancel bookings (subject to cancellation policy)
+
+#### Availability Search
+
+The system provides **automatic search functionality** to find available activities based on:
+
+- Program type
+- Date and day of week
+- Available capacity
+- Time preferences
+
+---
+
+### Attendance Tracking
+
+The system tracks and analyzes member presence:
+
+| Feature            | Description                             |
+| ------------------ | --------------------------------------- |
+| Daily Attendance   | Records when members visit the gym      |
+| Workout Days       | Tracks days when members exercise       |
+| Non-Workout Days   | Identifies gaps in attendance           |
+| Weekly Patterns    | Analyzes weekly attendance consistency  |
+| Attendance Streaks | Monitors consecutive attendance periods |
+
+#### Time Zones
+
+The day is divided into **time zones** for peak hour analysis:
+
+| Time Zone      | Hours         |
+|----------------| ------------- |
+| Morning        | 06:00 - 12:00 |
+| Afternoon      | 12:00 - 17:00 |
+| Evening        | 17:00 - 21:00 |
+| Night          | 21:00 - 00:00 |
+
+---
+
+### Billing System
+
+The system automatically calculates **monthly charges** for each member based on:
+
+```
+Monthly Charge = Base Subscription
+               + Monthly Group Program Fees
+               + Pay-Per-Attendance Fees
+               + No-Show Fees
+```
+
+#### Fee Components
+
+| Component               | Description                                                |
+| ----------------------- | ---------------------------------------------------------- |
+| **Base Subscription**   | Fixed monthly fee for gym access                           |
+| **Monthly Program Fee** | Fixed fee for each program subscribed monthly              |
+| **Attendance Fee**      | Per-session fee for pay-per-attendance bookings (attended) |
+| **No-Show Fee**         | Reduced fee for booked but missed sessions                 |
+
+#### Payment Processing
+
+- Monthly invoices are generated automatically
+- Members can pay electronically
+- Payment history is tracked
+- Overdue payments trigger notifications
+
+---
+
+### Notifications and Reminders
+
+The system generates automated notifications:
+
+#### For Members
+
+- **Inactivity Reminder**: Notifies members who haven't visited for a specified period (e.g., one week)
+- **Attendance Streak**: Celebrates continuous weekly attendance
+- **Booking Confirmations**: Confirms successful activity bookings
+- **Payment Reminders**: Alerts for pending payments
+- **Upcoming Sessions**: Reminds about booked group activities
+
+#### For Owners
+
+- **New Registration Requests**: Alerts when new members apply
+- **Payment Status**: Notifications about overdue payments
+- **Capacity Alerts**: Warns when programs are near capacity
+
+---
+
+### Analytics and Statistics
+
+The system provides comprehensive statistics for the **gym owner**:
+
+TODO: Define specific analytics features i.e., monthly revenue, revenue per program, peak hours analysis, etc.
+
+---
+
+## Domain Model
+
+TODO: Insert domain class diagram
+
+---
+
+## Assumptions and Constraints
+
+PROPOSAL: Could also add Assumptions and Constraints here for the project. This will help clarify the scope and limitations of the system for our MVP.
+
+---
+
+## Technical Documentation
+
+TODO: Add technical documentation, coding languages, frameworks, and tools used in the project.
+
+---
 
 **AUEB/MSCIS 2025-26**
