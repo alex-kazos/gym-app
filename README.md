@@ -253,7 +253,19 @@ TODO: Insert domain class diagram
 
 ## Assumptions and Constraints
 
-PROPOSAL: Could also add Assumptions and Constraints here for the project. This will help clarify the scope and limitations of the system for our MVP.
+1. **Single Gym Location**: The system manages one physical gym location
+2. **Electronic Payments Only**: All payments are processed electronically through the system
+3. **Owner Approval Required**: All new member registrations require explicit owner approval
+4. **Unique Section Enrollment**: A member can subscribe to only one section per program (for monthly subscriptions)
+5. **Capacity Limits**: Group programs have strict capacity limits that cannot be exceeded
+
+### Constraints
+
+1. **No Walk-in Registration**: Members must register through the electronic system
+2. **No Cash Payments**: The system does not support cash or in-person payments
+3. **Program Scheduling**: Each Program has a fixed weekly schedule (same day and time each week)
+4. **Booking Required**: Pay-per-attendance members must book in advance to attend group activities
+5. **No-Show Policy**: Members are charged a reduced fee for missed bookings (non-refundable)
 
 ---
 
