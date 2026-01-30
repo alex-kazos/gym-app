@@ -43,11 +43,11 @@ The system supports online member registration and subscription payments, group 
 
 The system supports three primary roles:
 
-| Role            | Description                                                                             |
-| --------------- | --------------------------------------------------------------------------------------- |
-| **Gym Owner**   | Approves member registrations, manages operations, views statistics and revenue reports |
-| **Gym Members** | Register online, manage subscriptions, book group activities, track attendance          |
-| **Trainers**    | Lead group training programs, manage session schedules                                  |
+| **Role**         | **Description**                                                                         |
+|------------------| --------------------------------------------------------------------------------------- |
+| Gym Owner        | Approves member registrations, manages operations, views statistics and revenue reports |
+| Gym Members      | Register online, manage subscriptions, book group activities, track attendance          |
+| Trainers         | Lead group training programs, manage session schedules                                  |
 
 ---
 
@@ -105,15 +105,15 @@ The system manages group training programs such as:
 
 Each **program** consists of one or more **sections (τμήματα)**:
 
-| Attribute    | Description                                  |
-| ------------ | -------------------------------------------- |
-| Program Name | Name of the activity (e.g., Yoga, Spinning)  |
-| Section      | A specific class within the program          |
-| Day of Week  | The day when the section meets               |
-| Time         | The scheduled time for the section           |
-| Location     | The room/area where the activity takes place |
-| Capacity     | Maximum number of participants               |
-| Trainer      | The instructor leading the session           |
+| **Attribute** | **Description**                              |
+|---------------|----------------------------------------------|
+| Program Name  | Name of the activity (e.g., Yoga, Spinning)  |
+| Section       | A specific class within the program          |
+| Day of Week   | The day when the section meets               |
+| Time          | The scheduled time for the section           |
+| Location      | The room/area where the activity takes place |
+| Capacity      | Maximum number of participants               |
+| Trainer       | The instructor leading the session           |
 
 #### Subscription Types for Group Programs
 
@@ -167,8 +167,8 @@ The system provides **automatic search functionality** to find available activit
 
 The system tracks and analyzes member presence:
 
-| Feature            | Description                             |
-| ------------------ | --------------------------------------- |
+| **Feature**        | **Description**                         |
+| ------------------ |-----------------------------------------|
 | Daily Attendance   | Records when members visit the gym      |
 | Workout Days       | Tracks days when members exercise       |
 | Non-Workout Days   | Identifies gaps in attendance           |
@@ -179,7 +179,7 @@ The system tracks and analyzes member presence:
 
 The day is divided into **time zones** for peak hour analysis:
 
-| Time Zone      | Hours         |
+| **Time Zone**  | **Hours**     |
 |----------------| ------------- |
 | Morning        | 06:00 - 12:00 |
 | Afternoon      | 12:00 - 17:00 |
@@ -201,12 +201,12 @@ Monthly Charge = Base Subscription
 
 #### Fee Components
 
-| Component               | Description                                                |
-| ----------------------- | ---------------------------------------------------------- |
-| **Base Subscription**   | Fixed monthly fee for gym access                           |
-| **Monthly Program Fee** | Fixed fee for each program subscribed monthly              |
-| **Attendance Fee**      | Per-session fee for pay-per-attendance bookings (attended) |
-| **No-Show Fee**         | Reduced fee for booked but missed sessions                 |
+| **Component**       | **Description**                                            |
+|---------------------| ---------------------------------------------------------- |
+| Base Subscription   | Fixed monthly fee for gym access                           |
+| Monthly Program Fee | Fixed fee for each program subscribed monthly              |
+| Attendance Fee      | Per-session fee for pay-per-attendance bookings (attended) |
+| No-Show Fee         | Reduced fee for booked but missed sessions                 |
 
 #### Payment Processing
 
@@ -241,7 +241,112 @@ The system generates automated notifications:
 
 The system provides comprehensive statistics for the **gym owner**:
 
-TODO: Define specific analytics features i.e., monthly revenue, revenue per program, peak hours analysis, etc.
+#### Revenue Reports
+
+The Monthly Revenue report provides total income, revenue breakdown per group program, and month\-over\-month comparison for a specified month.
+
+Input: `month` (format `YYYY-MM`). The report returns total revenue, revenue per program, and monthly trend.
+
+
+
+| **Report**         | **Description**                    |
+|--------------------| ---------------------------------- |
+| Monthly Revenue    | Total income for the month         |
+| Revenue by Program | Income breakdown per group program |
+| Revenue Trends     | Month-over-month comparison        |
+
+
+##### Example Monthly Revenue Report
+
+Here is an example of a Monthly Revenue Report for January 2026:
+
+```
+{
+  "report_type": "monthly_revenue",
+  "month": "2026-01",
+  "currency": "EUR",
+  "total_revenue": 125000,
+  "revenue_per_program": [
+    {
+      "program_id": "fitness_basic",
+      "program_name": "Fitness Basic",
+      "revenue": 45000
+    },
+    {
+      "program_id": "fitness_premium",
+      "program_name": "Fitness Premium",
+      "revenue": 60000
+    },
+    {
+      "program_id": "personal_training",
+      "program_name": "Personal Training",
+      "revenue": 20000
+    }
+  ],
+  "monthly_trend": {
+    "previous_month_revenue": 113500,
+    "change_percentage": 10.1,
+    "trend_direction": "up"
+  }
+}
+
+```
+> **Important**: JSON file not finalized yet.
+
+
+
+#### Peak Hours Analysis
+
+The Peak Hours Analysis report summarizes attendance patterns and occupancy across time zones and weekdays for a specified month. 
+
+Input:  `month` (format `YYYY-MM`). The report returns total check-ins, peak days by weekday, peak time zones, and average capacity.
+
+| **Report**      | **Description**                        |
+|-----------------|----------------------------------------|
+| Peak Days       | Days with highest attendance per month |
+| Peak Time Zones | Time periods with highest occupancy    |
+| Capacity        | Average gym capacity                   |
+
+
+
+##### Example Peak Hours Report
+
+Here is an example of a Peak Hours Analysis Report for January 2026:
+
+```
+{
+  "report_type": "attendance_tracking",
+  "month": "2026-01",
+  "total_check_ins": 8420,
+  "peak_days_by_weekday": [
+    {
+      "weekday": "Monday",
+      "average_check_ins": 420
+    },
+    {
+      "weekday": "Wednesday",
+      "average_check_ins": 390
+    },
+    {
+      "weekday": "Saturday",
+      "average_check_ins": 510
+    }
+  ],
+  "peak_time_zones": [
+    {
+      "time_zone": "morning",
+      "time_range": "06:00-11:00",
+      "average_check_ins": 280
+    },
+    {
+      "time_zone": "evening",
+      "time_range": "17:00-21:00",
+      "average_check_ins": 360
+    }
+  ]
+}
+```
+> **Important**: JSON file not finalized yet.
 
 ---
 
@@ -253,11 +358,12 @@ TODO: Insert domain class diagram
 
 ## Assumptions and Constraints
 
+### Assumptions
+
 1. **Single Gym Location**: The system manages one physical gym location
 2. **Electronic Payments Only**: All payments are processed electronically through the system
 3. **Owner Approval Required**: All new member registrations require explicit owner approval
-4. **Unique Section Enrollment**: A member can subscribe to only one section per program (for monthly subscriptions)
-5. **Capacity Limits**: Group programs have strict capacity limits that cannot be exceeded
+4. **Capacity Limits**: Group programs have strict capacity limits that cannot be exceeded
 
 ### Constraints
 
