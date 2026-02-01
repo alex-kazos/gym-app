@@ -360,7 +360,7 @@ TODO: Insert domain class diagram
 
 ### Assumptions
 
-1. **Single Gym Location**: The system manages one physical gym location
+1. **Single Gym Location & Owner**: The system manages one physical gym location with one owner
 2. **Electronic Payments Only**: All payments are processed electronically through the system
 3. **Owner Approval Required**: All new member registrations require explicit owner approval
 4. **Capacity Limits**: Group programs have strict capacity limits that cannot be exceeded
