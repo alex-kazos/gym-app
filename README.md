@@ -364,6 +364,7 @@ TODO: Insert domain class diagram
 2. **Electronic Payments Only**: All payments are processed electronically through the system
 3. **Owner Approval Required**: All new member registrations require explicit owner approval
 4. **Capacity Limits**: Group programs have strict capacity limits that cannot be exceeded
+5. **Open Gym**: Open gym access is available to all members with a valid base subscription, not day passes included
 
 ### Constraints
 
@@ -372,6 +373,7 @@ TODO: Insert domain class diagram
 3. **Program Scheduling**: Each Program has a fixed weekly schedule (same day and time each week)
 4. **Booking Required**: Pay-per-attendance members must book in advance to attend group activities
 5. **No-Show Policy**: Members are charged a reduced fee for missed bookings (non-refundable)
+6. **Group Class Joining**: Members can join a group programs only if a base subscription is active
 
 ---
 
