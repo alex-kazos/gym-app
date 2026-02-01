@@ -374,6 +374,7 @@ TODO: Insert domain class diagram
 4. **Booking Required**: Pay-per-attendance members must book in advance to attend group activities
 5. **No-Show Policy**: Members are charged a reduced fee for missed bookings (non-refundable)
 6. **Group Class Joining**: Members can join a group programs only if a base subscription is active
+7. **Group Class Cost**: All the costs and fees for group classes are the same
 
 ---
 
