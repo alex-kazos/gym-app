@@ -352,7 +352,9 @@ Here is an example of a Peak Hours Analysis Report for January 2026:
 
 ## Domain Model
 
-TODO: Insert domain class diagram
+Domain model diagram representing the main entities and their relationships in the Gym Management System:
+
+![Domain Model](img/gym_management_system_domain_model.png)
 
 ---
 
