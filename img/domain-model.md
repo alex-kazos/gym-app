@@ -5,86 +5,104 @@ config:
 ---
 classDiagram
 direction TB
-
 class Member {
-  FirstName
-  LastName
-  Email
-  /monthlyCharge
-  }
+    FirstName
+    LastName
+    Email
+}
 
 class Owner {
-  FirstName
-  LastName
+    FirstName
+    LastName
 }
 
 class Trainer {
-  FirstName
-  LastName
-  TrainerType
+    FirstName
+    LastName
+    TrainerType
 }
 
 class Gym {
-  Name
-  Location
+    Name
+    Location
 }
 
 class RegisterRequest {
-  DateTime
-  Decision
-}
-
-class GroupClass {
-  Name
-  DayOfWeek
-  Time
-  Capacity
+    DateTime
+    Decision
 }
 
 class Subscription {
-  Status
+    StartDate
+    EndDate
+    Status
+    MonthlyFee
 }
 
-class BaseSubscription {
-  MonthlyFee
+class GroupClassSubscription {
 }
 
 class GroupMonthlySubscription {
-  MonthlyFee
+    MonthlyFee
 }
 
 class PayPerAttendanceSubscription {
-  AttendanceFee
-  NoShowFee
+    AttendanceFee
+    NoShowFee
+}
+
+class GroupClass {
+    Name
+    DayOfWeek
+}
+
+class GroupSession {
+    Date
+    Time
+}
+
+class Room {
+    Name
+    Capacity
 }
 
 class Booking {
-  DateTime
-  BookingStatus
+    DateTime
+    BookingStatus
 }
 
 class AttendanceRecord {
-  AttendanceType
-  DateTime
+    AttendanceType
+    DateTime
+}
+
+class Payment {
+    Month
+    TotalAmount
+    PaymentStatus
 }
 
 Gym "1" -- "1" Owner : managed by
 Gym "1" -- "*" Trainer : employs
-Gym "1" -- "*" GroupClass : host
+Gym "1" -- "*" GroupClass : hosts
 
 Trainer "1" -- "*" GroupClass : leads
 
-Owner "1" -- "*" RegisterRequest : approves/rejects
-
 Member "1" -- "1" RegisterRequest : submits
-Member "1" -- "1" Subscription : owns
+Member "1" -- "*" Subscription : owns
+Member "1" -- "*" Booking : makes
+Member "1" -- "*" Payment : charged
 
-GroupMonthlySubscription "*" -- "1" GroupClass : covers
+Subscription "1" -- "*" GroupClassSubscription : includes
 
-Booking "*" -- "1" GroupClass : reserves
+GroupClassSubscription <|-- GroupMonthlySubscription
+GroupClassSubscription <|-- PayPerAttendanceSubscription
+GroupClassSubscription "*" -- "1" GroupClass : applies to
+
+GroupClass "1" -- "*" GroupSession : schedules
+
+GroupSession "*" -- "1" Room : takes place in
+
+Booking "*" -- "1" GroupSession : reserves
 Booking "1" -- "0..1" AttendanceRecord : validated by
-
-Subscription <|-- BaseSubscription
-Subscription <|-- GroupMonthlySubscription
-Subscription <|-- PayPerAttendanceSubscription
 ```
