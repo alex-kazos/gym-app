@@ -2,7 +2,9 @@ package gr.aueb.gym.domain;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "members")
@@ -15,6 +17,9 @@ public class Member {
 
     @Embedded
     private PersonalInfo personalInfo;
+
+    @OneToMany(mappedBy = "member", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private Set<Payment> payments = new HashSet<>();
 
     public Member() {
     }
@@ -44,9 +49,18 @@ public class Member {
         this.personalInfo = personalInfo;
     }
 
+    public Set<Payment> getPayments() {
+        return payments;
+    }
+
+    public void setPayments(Set<Payment> payments) {
+        this.payments = payments;
+    }
+
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Member member)) return false;
+        if (!(o instanceof Member member))
+            return false;
         return Objects.equals(getId(), member.getId()) && Objects.equals(getPersonalInfo(), member.getPersonalInfo());
     }
 
