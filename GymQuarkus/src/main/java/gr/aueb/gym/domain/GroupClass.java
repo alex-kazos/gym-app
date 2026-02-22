@@ -25,6 +25,17 @@ public class GroupClass {
     @Column(name = "capacity")
     private int capacity;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trainer_id")
+    private Trainer trainer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "gym_id")
+    private Gym gym;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "groupClass", cascade = CascadeType.ALL)
+    private Set<GroupSession> sessions = new HashSet<>();
+
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "groupClass")
     private Set<GroupClassSubscription> subscriptions = new HashSet<>();
 
@@ -60,9 +71,49 @@ public class GroupClass {
         this.capacity = capacity;
     }
 
+    public Trainer getTrainer() {
+        return trainer;
+    }
+
+    public void setTrainer(Trainer trainer) {
+        this.trainer = trainer;
+    }
+
+    public Gym getGym() {
+        return gym;
+    }
+
+    public void setGym(Gym gym) {
+        this.gym = gym;
+    }
+
+    public Set<GroupSession> getSessions() {
+        return sessions;
+    }
+
+    public void setSessions(Set<GroupSession> sessions) {
+        this.sessions = sessions;
+    }
+
     public Set<GroupClassSubscription> getSubscriptions() {
         return subscriptions;
     }
 
+    public void setSubscriptions(Set<GroupClassSubscription> subscriptions) {
+        this.subscriptions = subscriptions;
+    }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass())
+            return false;
+        GroupClass that = (GroupClass) o;
+        return capacity == that.capacity && Objects.equals(id, that.id) && Objects.equals(name, that.name)
+                && weekDay == that.weekDay;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, weekDay, capacity);
+    }
 }
