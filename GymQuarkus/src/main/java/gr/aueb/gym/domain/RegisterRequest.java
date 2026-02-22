@@ -1,10 +1,11 @@
 package gr.aueb.gym.domain;
+
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name= "RegisterRequest")
+@Table(name = "RegisterRequest")
 public class RegisterRequest {
     @Id
     @Column(name = "id")
@@ -14,8 +15,9 @@ public class RegisterRequest {
     @Column(name = "dateTime", nullable = false)
     private LocalDateTime dateTime;
 
-    @Column(name = "Decision", nullable = false)
-    private String decision;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "decision_type")
+    private DecisionType decision;
 
     @OneToOne
     @JoinColumn(name = "member_id", nullable = false)
@@ -25,11 +27,12 @@ public class RegisterRequest {
     }
 
 
-    public RegisterRequest(LocalDateTime dateTime, String decision, Member member) {
+    public RegisterRequest(LocalDateTime dateTime, DecisionType decision, Member member) {
         this.dateTime = dateTime;
         this.decision = decision;
         this.member = member;
     }
+
     public int getId() {
         return id;
     }
@@ -42,11 +45,11 @@ public class RegisterRequest {
         this.dateTime = dateTime;
     }
 
-    public String getDecision() {
+    public DecisionType getDecision() {
         return decision;
     }
 
-    public void setDecision(String decision) {
+    public void setDecision(DecisionType decision) {
         this.decision = decision;
     }
 
