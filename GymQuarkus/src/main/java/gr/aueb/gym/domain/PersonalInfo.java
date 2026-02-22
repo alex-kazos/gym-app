@@ -12,12 +12,16 @@ public class PersonalInfo {
     @Column(name = "last_name", length = 50, nullable = false)
     private String lastName;
 
+    @Column(name = "email", length = 100, nullable = false)
+    private String email;
+
     public PersonalInfo() {
     }
 
-    public PersonalInfo(String firstName, String lastName) {
+    public PersonalInfo(String firstName, String lastName, String email) {
         this.firstName = firstName;
         this.lastName = lastName;
+        this.email = email;
     }
 
     public String getFirstName() {
@@ -34,5 +38,13 @@ public class PersonalInfo {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }

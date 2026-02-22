@@ -1,10 +1,7 @@
 package gr.aueb.gym.domain;
 
+import jakarta.annotation.Nonnull;
 import jakarta.persistence.*;
-
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
 
 @Entity
 @Table(name = "members")
@@ -13,59 +10,63 @@ public class Member {
     @Id
     @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
+    private Integer id;
 
     @Embedded
+    @Nonnull
     private PersonalInfo personalInfo;
 
-    @OneToMany(mappedBy = "member", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Payment> payments = new HashSet<>();
+    // Σχέσεις με RegisterRequest
+    @OneToOne(mappedBy = "member", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private RegisterRequest registerRequest;
 
     public Member() {
     }
 
-    public Member(Long id, PersonalInfo personalInfo) {
+    public Member(Integer id, @Nonnull PersonalInfo personalInfo, RegisterRequest registerRequest) {
         this.id = id;
         this.personalInfo = personalInfo;
+        this.registerRequest = registerRequest;
     }
 
-    public Member(PersonalInfo personalInfo) {
-        this.personalInfo = personalInfo;
-    }
-
-    public Long getId() {
+    // Getters και setters
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
+
+    public RegisterRequest getRegisterRequest() {
+        return registerRequest;
+    }
+
+    public void setRegisterRequest(RegisterRequest registerRequest) {
+        this.registerRequest = registerRequest;
+    }
+
+    public void setId(Integer id) {
         this.id = id;
     }
 
+    @Nonnull
     public PersonalInfo getPersonalInfo() {
         return personalInfo;
     }
 
-    public void setPersonalInfo(PersonalInfo personalInfo) {
+    public void setPersonalInfo(@Nonnull PersonalInfo personalInfo) {
         this.personalInfo = personalInfo;
     }
 
-    public Set<Payment> getPayments() {
-        return payments;
+    public final boolean equals(Object object) {
+        if (!(object instanceof Member member)) return false;
+        if (!super.equals(object)) return false;
+
+        return id.equals(member.id) && personalInfo.equals(member.personalInfo);
     }
 
-    public void setPayments(Set<Payment> payments) {
-        this.payments = payments;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof Member member))
-            return false;
-        return Objects.equals(getId(), member.getId()) && Objects.equals(getPersonalInfo(), member.getPersonalInfo());
-    }
-
-    @Override
     public int hashCode() {
-        return Objects.hash(getId(), getPersonalInfo());
+        int result = super.hashCode();
+        result = 31 * result + id.hashCode();
+        result = 31 * result + personalInfo.hashCode();
+        return result;
     }
 }

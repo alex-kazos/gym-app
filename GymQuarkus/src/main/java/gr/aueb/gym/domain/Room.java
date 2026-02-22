@@ -1,44 +1,45 @@
 package gr.aueb.gym.domain;
 
 import jakarta.persistence.*;
-import java.util.HashSet;
+
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
 @Table(name = "rooms")
 public class Room {
-
     @Id
+    @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
+    private Integer id;
 
-    @Column(name = "name")
-    private String name;
+    @Column(name = "roomName", nullable = false, length = 50)
+    private String roomName;
 
-    @Column(name = "capacity")
+    @Column(name = "capacity", nullable = false)
     private int capacity;
 
-    @OneToMany(mappedBy = "room")
-    private Set<GroupSession> groupSessions = new HashSet<>();
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL)
+    private List<GroupSession> groupSessions;
 
     public Room() {
     }
 
-    public Long getId() {
+    public Room(String roomName, int capacity) {
+        this.roomName = roomName;
+        this.capacity = capacity;
+    }
+
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public String getRoomName() {
+        return roomName;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
+    public void setRoomName(String roomName) {
+        this.roomName = roomName;
     }
 
     public int getCapacity() {
@@ -46,15 +47,24 @@ public class Room {
     }
 
     public void setCapacity(int capacity) {
+        if (capacity <= 0) {
+            throw new RuntimeException("Room Capacity cannot be less than 0");
+        }
         this.capacity = capacity;
     }
 
-    public Set<GroupSession> getGroupSessions() {
+    public List<GroupSession> getGroupSessions() {
         return groupSessions;
     }
 
-    public void setGroupSessions(Set<GroupSession> groupSessions) {
-        this.groupSessions = groupSessions;
+    public boolean addGroupSession(GroupSession groupSession) {
+        if (groupSession == null) {
+            return false;
+        }
+
+        this.groupSessions.add(groupSession);
+        groupSession.setRoom(this);
+        return true;
     }
 
     @Override
@@ -62,11 +72,12 @@ public class Room {
         if (o == null || getClass() != o.getClass())
             return false;
         Room room = (Room) o;
-        return capacity == room.capacity && Objects.equals(id, room.id) && Objects.equals(name, room.name);
+        return capacity == room.capacity && Objects.equals(id, room.id) && Objects.equals(roomName, room.roomName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, capacity);
+        return Objects.hash(id, roomName, capacity);
     }
+
 }

@@ -1,41 +1,42 @@
 package gr.aueb.gym.domain;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Objects;
 
 @Entity
 @Table(name = "group_sessions")
 public class GroupSession {
 
     @Id
+    @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-    @Column(name = "date")
+    @Column(nullable = false)
     private LocalDate date;
 
-    @Column(name = "time")
+    @Column(nullable = false)
     private LocalTime time;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "group_class_id")
-    private GroupClass groupClass;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "room_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "room_id", nullable = false, referencedColumnName = "id")
     private Room room;
 
+    // Default constructor για JPA
     public GroupSession() {
     }
 
-    public Long getId() {
-        return id;
+    public GroupSession(LocalDate date, LocalTime time, Room room) {
+        this.date = date;
+        this.time = time;
+        this.room = room;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    // Getters και Setters
+    public Long getId() {
+        return id;
     }
 
     public LocalDate getDate() {
@@ -54,14 +55,6 @@ public class GroupSession {
         this.time = time;
     }
 
-    public GroupClass getGroupClass() {
-        return groupClass;
-    }
-
-    public void setGroupClass(GroupClass groupClass) {
-        this.groupClass = groupClass;
-    }
-
     public Room getRoom() {
         return room;
     }
@@ -70,16 +63,19 @@ public class GroupSession {
         this.room = room;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass())
-            return false;
-        GroupSession that = (GroupSession) o;
-        return Objects.equals(id, that.id) && Objects.equals(date, that.date) && Objects.equals(time, that.time);
+    public final boolean equals(Object object) {
+        if (!(object instanceof GroupSession)) return false;
+        if (!super.equals(object)) return false;
+
+        GroupSession that = (GroupSession) object;
+        return id.equals(that.id) && date.equals(that.date) && time.equals(that.time);
     }
 
-    @Override
     public int hashCode() {
-        return Objects.hash(id, date, time);
+        int result = super.hashCode();
+        result = 31 * result + id.hashCode();
+        result = 31 * result + date.hashCode();
+        result = 31 * result + time.hashCode();
+        return result;
     }
 }
