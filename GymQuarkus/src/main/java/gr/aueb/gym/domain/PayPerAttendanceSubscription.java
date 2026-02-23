@@ -4,52 +4,71 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
 @DiscriminatorValue("PAY_PER_ATTENDANCE")
 public class PayPerAttendanceSubscription extends GroupClassSubscription {
 
-    @Column(name = "attendance_fee")
-    private Double attendanceFee;
+    @Column(name = "attendance_fee", precision = 10, scale = 2)
+    private BigDecimal attendanceFee;
 
-    @Column(name = "no_show_fee")
-    private Double noShowFee;
+    @Column(name = "no_show_fee", precision = 10, scale = 2)
+    private BigDecimal noShowFee;
 
     public PayPerAttendanceSubscription() {
-        super();
     }
 
-    public PayPerAttendanceSubscription(Long id, java.time.LocalDate startDate, java.time.LocalDate endDate, SubscriptionStatus status, Member member, GroupClass groupClass, Double attendanceFee, Double noShowFee) {
-        super(id, startDate, endDate, status, member, groupClass);
+    public PayPerAttendanceSubscription(BigDecimal attendanceFee, BigDecimal noShowFee) {
         this.attendanceFee = attendanceFee;
         this.noShowFee = noShowFee;
     }
 
-    public Double getAttendanceFee() {
+    public PayPerAttendanceSubscription(Long id, Subscription subscription, GroupClass groupClass, BigDecimal attendanceFee, BigDecimal noShowFee) {
+        super(id, subscription, groupClass);
+        this.attendanceFee = attendanceFee;
+        this.noShowFee = noShowFee;
+    }
+
+    public BigDecimal getAttendanceFee() {
         return attendanceFee;
     }
 
-    public void setAttendanceFee(Double attendanceFee) {
+    public void setAttendanceFee(BigDecimal attendanceFee) {
         this.attendanceFee = attendanceFee;
     }
 
-    public Double getNoShowFee() {
+    public BigDecimal getNoShowFee() {
         return noShowFee;
     }
 
-    public void setNoShowFee(Double noShowFee) {
+    public void setNoShowFee(BigDecimal noShowFee) {
         this.noShowFee = noShowFee;
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof PayPerAttendanceSubscription that)) return false;
-        return super.equals(o) && Objects.equals(getAttendanceFee(), that.getAttendanceFee()) && Objects.equals(getNoShowFee(), that.getNoShowFee());
-    }
+    public BigDecimal calculateFee(List<Booking> bookings, LocalDate billingMonth) {
+        if (bookings == null || billingMonth == null) return BigDecimal.ZERO;
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), getAttendanceFee(), getNoShowFee());
+        BigDecimal total = BigDecimal.ZERO;
+        for (Booking booking : bookings) {
+            if (booking.getGroupSession() != null && booking.getGroupSession().getGroupClass().equals(getGroupClass())) {
+                LocalDate sessionDate = booking.getGroupSession().getDate();
+                if (sessionDate.getMonth() == billingMonth.getMonth() && sessionDate.getYear() == billingMonth.getYear()) {
+                    AttendanceRecord record = booking.getAttendanceRecord();
+                    if (record != null) {
+                        if (record.getAttendanceType() == AttendanceType.ATTENDED) {
+                            total = total.add(attendanceFee != null ? attendanceFee : BigDecimal.ZERO);
+                        } else if (record.getAttendanceType() == AttendanceType.NO_SHOW) {
+                            total = total.add(noShowFee != null ? noShowFee : BigDecimal.ZERO);
+                        }
+                    }
+                }
+            }
+        }
+        return total;
     }
 }

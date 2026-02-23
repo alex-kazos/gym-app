@@ -2,11 +2,13 @@ package gr.aueb.gym.domain;
 
 import jakarta.persistence.*;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "trainers")
+@Table(name = "trainers",
+       uniqueConstraints = @UniqueConstraint(name = "unique_trainer_email", columnNames = {"email"}))
 public class Trainer {
 
     @Id
@@ -20,10 +22,23 @@ public class Trainer {
     @Column(name = "trainer_type")
     private TrainerType trainerType;
 
-    @OneToMany(mappedBy = "trainer")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "trainer")
     private Set<GroupClass> groupClasses = new HashSet<>();
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "gym_id", referencedColumnName = "id", nullable = false)
+    private Gym gym;
+
+
     public Trainer() {
+    }
+
+
+    public Trainer(Long id, PersonalInfo personalInfo, Gym gym, Set<GroupClass> groupClasses) {
+        this.id = id;
+        this.personalInfo = personalInfo;
+        this.gym = gym;
+        this.groupClasses = groupClasses;
     }
 
     public Long getId() {
@@ -58,17 +73,33 @@ public class Trainer {
         this.groupClasses = groupClasses;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass())
+    public Gym getGym() {
+        return gym;
+    }
+
+    public void setGym(Gym gym) {
+        this.gym = gym;
+    }
+
+    public boolean addGroupClass(GroupClass groupClass) {
+        if (groupClass == null) {
             return false;
-        Trainer trainer = (Trainer) o;
-        return Objects.equals(id, trainer.id) && Objects.equals(personalInfo, trainer.personalInfo)
-                && trainerType == trainer.trainerType;
+        }
+        this.groupClasses.add(groupClass);
+        groupClass.setTrainer(this);
+        return true;
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Trainer that)) return false;
+        return id != null && id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, personalInfo, trainerType);
+        return getClass().hashCode();
     }
 }

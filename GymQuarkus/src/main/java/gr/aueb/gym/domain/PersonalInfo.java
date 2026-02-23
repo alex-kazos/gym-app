@@ -47,4 +47,19 @@ public class PersonalInfo {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        PersonalInfo that = (PersonalInfo) o;
+        return java.util.Objects.equals(firstName, that.firstName) &&
+               java.util.Objects.equals(lastName, that.lastName) &&
+               java.util.Objects.equals(email, that.email);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(firstName, lastName, email);
+    }
 }

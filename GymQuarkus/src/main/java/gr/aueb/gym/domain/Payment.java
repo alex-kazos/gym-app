@@ -6,7 +6,8 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
-@Table(name = "payments")
+@Table(name = "payments",
+       uniqueConstraints = @UniqueConstraint(name = "unique_payment_member_month", columnNames = {"member_id", "billing_month"}))
 public class Payment {
 
     @Id
@@ -71,16 +72,14 @@ public class Payment {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass())
-            return false;
-        Payment payment = (Payment) o;
-        return Objects.equals(id, payment.id) && Objects.equals(month, payment.month)
-                && Objects.equals(totalAmount, payment.totalAmount) && paymentStatus == payment.paymentStatus;
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Payment that)) return false;
+        return id != null && id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, month, totalAmount, paymentStatus);
+        return getClass().hashCode();
     }
 }

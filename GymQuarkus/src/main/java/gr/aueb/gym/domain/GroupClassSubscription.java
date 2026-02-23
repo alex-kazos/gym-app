@@ -2,25 +2,42 @@ package gr.aueb.gym.domain;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
 @Table(name = "group_class_subscriptions")
-@DiscriminatorValue("GROUP_CLASS")
-public abstract class GroupClassSubscription extends Subscription {
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "subscription_type")
+public abstract class GroupClassSubscription {
+
+    @Id
+    @Column(name = "id")
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "subscription_id", nullable = false)
+    protected Subscription subscription;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "group_class_id", referencedColumnName = "id", nullable = false)
     private GroupClass groupClass;
 
     public GroupClassSubscription() {
-        super();
     }
 
-    public GroupClassSubscription(Long id, java.time.LocalDate startDate, java.time.LocalDate endDate, SubscriptionStatus status, Member member, GroupClass groupClass) {
-        super(id, startDate, endDate, status, member);
+
+    public GroupClassSubscription(Long id, Subscription subscription, GroupClass groupClass) {
+        this.id = id;
+        this.subscription = subscription;
         this.groupClass = groupClass;
     }
+
+
+    public abstract BigDecimal calculateFee(List<Booking> bookings, LocalDate billingMonth);
 
     public GroupClass getGroupClass() {
         return groupClass;
@@ -30,14 +47,31 @@ public abstract class GroupClassSubscription extends Subscription {
         this.groupClass = groupClass;
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Subscription getSubscription() {
+        return subscription;
+    }
+
+    public void setSubscription(Subscription subscription) {
+        this.subscription = subscription;
+    }
+
     @Override
-    public boolean equals(Object o) {
+    public final boolean equals(Object o) {
+        if (this == o) return true;
         if (!(o instanceof GroupClassSubscription that)) return false;
-        return super.equals(o) && Objects.equals(getGroupClass(), that.getGroupClass());
+        return id != null && id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), getGroupClass());
+        return getClass().hashCode();
     }
 }

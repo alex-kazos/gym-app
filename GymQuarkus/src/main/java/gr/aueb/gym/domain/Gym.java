@@ -6,7 +6,8 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "gyms")
+@Table(name = "gyms",
+       uniqueConstraints = @UniqueConstraint(name = "unique_gym_name", columnNames = {"name"}))
 public class Gym {
 
     @Id
@@ -22,8 +23,25 @@ public class Gym {
     @OneToMany(mappedBy = "gym")
     private Set<GroupClass> groupClasses = new HashSet<>();
 
+    /// fetch = FetchType.LAZY to the non-owning side of the @OneToOne association will not affect the loading.
+    @OneToOne(mappedBy = "gym",cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Owner owner;
+
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "gym", orphanRemoval = true)
+    private Set<Trainer> trainers = new HashSet<>();
+
     public Gym() {
     }
+
+    public Gym(Long id, String name, String location, Owner owner, Set<Trainer> trainers) {
+        this.id = id;
+        this.name = name;
+        this.location = location;
+        this.owner = owner;
+        this.trainers = trainers;
+    }
+
 
     public Long getId() {
         return id;
@@ -53,16 +71,51 @@ public class Gym {
         return groupClasses;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass())
+    public void setGroupClasses(Set<GroupClass> groupClasses) {
+        this.groupClasses = groupClasses;
+    }
+
+    public Owner getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Owner owner) {
+        this.owner = owner;
+    }
+
+    public Set<Trainer> getTrainers() {
+        return trainers;
+    }
+
+    public void setTrainers(Set<Trainer> trainers) {
+        this.trainers = trainers;
+    }
+
+    public void addOwner(Owner owner) {
+        this.owner = owner;
+        owner.setGym(this);
+    }
+
+
+    public boolean addTrainer(Trainer trainer) {
+        if (trainer == null ) {
             return false;
-        Gym gym = (Gym) o;
-        return Objects.equals(id, gym.id) && Objects.equals(name, gym.name) && Objects.equals(location, gym.location);
+        }
+        this.trainers.add(trainer);
+        trainer.setGym(this);
+        return true;
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Gym that)) return false;
+        return id != null && id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, location);
+        return getClass().hashCode();
     }
 }

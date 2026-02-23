@@ -1,12 +1,17 @@
 package gr.aueb.gym.domain;
 
+import gr.aueb.gym.util.SystemDate;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Objects;
+import java.time.LocalTime;
 
 @Entity
-@Table(name = "bookings")
+@Table(name = "bookings",
+        uniqueConstraints = @UniqueConstraint(
+                name = "unique_booking_member_session",
+                columnNames = {"member_id", "group_session_id"}))
 public class Booking {
 
     @Id
@@ -17,9 +22,9 @@ public class Booking {
     @Column(name = "date_time")
     private LocalDateTime localDateTime;
 
-    /// TODO enum
+    @Enumerated(EnumType.STRING)
     @Column(name = "booking_status")
-    private String bookingStatus;
+    private BookingStatus bookingStatus;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "group_session_id", referencedColumnName = "id", nullable = false)
@@ -29,16 +34,58 @@ public class Booking {
     @JoinColumn(name = "member_id", referencedColumnName = "id", nullable = false)
     private Member member;
 
+    @OneToOne(mappedBy = "booking", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private AttendanceRecord attendanceRecord;
 
     public Booking() {
     }
 
-    public Booking(Long id, LocalDateTime localDateTime, String bookingStatus, GroupSession groupSession, Member member) {
+    public Booking(Long id, LocalDateTime localDateTime, BookingStatus bookingStatus, GroupSession groupSession, Member member) {
         this.id = id;
         this.localDateTime = localDateTime;
         this.bookingStatus = bookingStatus;
         this.groupSession = groupSession;
         this.member = member;
+    }
+
+
+    public boolean markAttendance(AttendanceType type) {
+        if (type == null || attendanceRecord != null || groupSession == null) {
+            return false;
+        }
+
+        LocalDate today = SystemDate.now();
+        LocalTime now = LocalTime.now();
+
+        if (groupSession.getDate().isAfter(today)) {
+            return false;
+        }
+
+        if (groupSession.getDate().equals(today) && groupSession.getTime().isAfter(now)) {
+            return false;
+        }
+
+        AttendanceRecord record = new AttendanceRecord();
+        record.setAttendanceType(type);
+        record.setDateTime(LocalDateTime.now());
+        record.setMember(this.member);
+        this.setAttendanceRecord(record);
+        if (this.member != null) {
+            this.member.addAttendanceRecord(record);
+        }
+        
+        return true;
+    }
+
+    public AttendanceRecord getAttendanceRecord() {
+        return attendanceRecord;
+    }
+
+    public void setAttendanceRecord(AttendanceRecord attendanceRecord) {
+        this.attendanceRecord = attendanceRecord;
+        if (attendanceRecord != null && attendanceRecord.getBooking() != this) {
+            attendanceRecord.setBooking(this);
+        }
     }
 
 
@@ -58,11 +105,11 @@ public class Booking {
         this.localDateTime = localDateTime;
     }
 
-    public String getBookingStatus() {
+    public BookingStatus getBookingStatus() {
         return bookingStatus;
     }
 
-    public void setBookingStatus(String bookingStatus) {
+    public void setBookingStatus(BookingStatus bookingStatus) {
         this.bookingStatus = bookingStatus;
     }
 
@@ -84,18 +131,13 @@ public class Booking {
 
     @Override
     public final boolean equals(Object o) {
-        if (!(o instanceof Booking booking)) return false;
-
-        return Objects.equals(id, booking.id) && Objects.equals(localDateTime, booking.localDateTime) && Objects.equals(bookingStatus, booking.bookingStatus) && Objects.equals(groupSession, booking.groupSession) && Objects.equals(member, booking.member);
+        if (this == o) return true;
+        if (!(o instanceof Booking that)) return false;
+        return id != null && id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        int result = Objects.hashCode(id);
-        result = 31 * result + Objects.hashCode(localDateTime);
-        result = 31 * result + Objects.hashCode(bookingStatus);
-        result = 31 * result + Objects.hashCode(groupSession);
-        result = 31 * result + Objects.hashCode(member);
-        return result;
+        return getClass().hashCode();
     }
 }

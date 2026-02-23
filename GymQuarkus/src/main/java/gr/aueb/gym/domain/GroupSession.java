@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "group_sessions")
@@ -14,24 +17,38 @@ public class GroupSession {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "date", nullable = false)
     private LocalDate date;
 
-    @Column(nullable = false)
+    @Column(name = "local_time", nullable = false)
     private LocalTime time;
+
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "group_class_id", referencedColumnName = "id", nullable = false)
+    private GroupClass groupClass;
+
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "room_id", nullable = false, referencedColumnName = "id")
     private Room room;
 
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "groupSession")
+    private Set<Booking> bookings = new HashSet<>();
+
+
     // Default constructor για JPA
     public GroupSession() {
     }
 
-    public GroupSession(LocalDate date, LocalTime time, Room room) {
+    public GroupSession(Long id, LocalDate date, LocalTime time, GroupClass groupClass, Room room, Set<Booking> bookings) {
+        this.id = id;
         this.date = date;
         this.time = time;
+        this.groupClass = groupClass;
         this.room = room;
+        this.bookings = bookings;
     }
 
     // Getters και Setters
@@ -63,19 +80,87 @@ public class GroupSession {
         this.room = room;
     }
 
-    public final boolean equals(Object object) {
-        if (!(object instanceof GroupSession)) return false;
-        if (!super.equals(object)) return false;
-
-        GroupSession that = (GroupSession) object;
-        return id.equals(that.id) && date.equals(that.date) && time.equals(that.time);
+    public void setId(Long id) {
+        this.id = id;
     }
 
+    public GroupClass getGroupClass() {
+        return groupClass;
+    }
+
+    public void setGroupClass(GroupClass groupClass) {
+        this.groupClass = groupClass;
+    }
+
+    public Set<Booking> getBookings() {
+        return bookings;
+    }
+
+
+
+    public boolean isFull() {
+        if (groupClass == null) {
+            return false;
+        }
+        
+        int effectiveCapacity = groupClass.getCapacity();
+        if (room != null && room.getCapacity() > 0) {
+            effectiveCapacity = Math.min(effectiveCapacity, room.getCapacity());
+        }
+        
+        return bookings.size() >= effectiveCapacity;
+    }
+
+
+    public boolean canBook(Member member) {
+        if (member == null || isFull()) {
+            return false;
+        }
+
+        if (member.getRegisterRequest() == null || member.getRegisterRequest().getDecision() != DecisionType.ACCEPTED) {
+            return false;
+        }
+
+        if (!member.hasActiveBaseSubscription(this.date)) {
+            return false;
+        }
+
+        boolean hasClassSub = member.getSubscriptions().stream()
+                .filter(s -> s.isActive(this.date))
+                .flatMap(s -> s.getGroupSubscriptions().stream())
+                .anyMatch(gs -> gs.getGroupClass().equals(this.groupClass));
+
+        if (!hasClassSub) {
+            return false;
+        }
+
+        return bookings.stream().noneMatch(b -> b.getMember().equals(member));
+    }
+
+    public boolean addBooking(Booking booking){
+        if (booking == null) {
+            return false;
+        }
+        
+        if (isFull()) {
+            return false;
+        }
+
+        this.bookings.add(booking);
+        booking.setGroupSession(this);
+        return true;
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof GroupSession that)) return false;
+        return id != null && id.equals(that.id);
+    }
+
+    @Override
     public int hashCode() {
-        int result = super.hashCode();
-        result = 31 * result + id.hashCode();
-        result = 31 * result + date.hashCode();
-        result = 31 * result + time.hashCode();
-        return result;
+        return getClass().hashCode();
     }
 }

@@ -16,17 +16,19 @@ public class GroupClass {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "name")
-    private String name;
+    private ProgramType programType;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "week_day")
     private DayOfWeek weekDay;
 
     @Column(name = "capacity")
     private int capacity;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "trainer_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "trainer_id", referencedColumnName = "id", nullable = false)
     private Trainer trainer;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -34,7 +36,7 @@ public class GroupClass {
     private Gym gym;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "groupClass", cascade = CascadeType.ALL)
-    private Set<GroupSession> sessions = new HashSet<>();
+    private Set<GroupSession> groupSessions = new HashSet<>();
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "groupClass")
     private Set<GroupClassSubscription> subscriptions = new HashSet<>();
@@ -47,12 +49,12 @@ public class GroupClass {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public ProgramType getProgramType() {
+        return programType;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setProgramType(ProgramType programType) {
+        this.programType = programType;
     }
 
     public DayOfWeek getWeekDay() {
@@ -68,6 +70,9 @@ public class GroupClass {
     }
 
     public void setCapacity(int capacity) {
+        if (capacity <= 0) {
+            throw new RuntimeException("Group Class Capacity cannot be less than 0");
+        }
         this.capacity = capacity;
     }
 
@@ -87,12 +92,12 @@ public class GroupClass {
         this.gym = gym;
     }
 
-    public Set<GroupSession> getSessions() {
-        return sessions;
+    public Set<GroupSession> getGroupSessions() {
+        return groupSessions;
     }
 
-    public void setSessions(Set<GroupSession> sessions) {
-        this.sessions = sessions;
+    public void setGroupSessions(Set<GroupSession> groupSessions) {
+        this.groupSessions = groupSessions;
     }
 
     public Set<GroupClassSubscription> getSubscriptions() {
@@ -103,17 +108,35 @@ public class GroupClass {
         this.subscriptions = subscriptions;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass())
+    public boolean addGroupSession(GroupSession groupSession){
+        if (groupSession == null){
             return false;
-        GroupClass that = (GroupClass) o;
-        return capacity == that.capacity && Objects.equals(id, that.id) && Objects.equals(name, that.name)
-                && weekDay == that.weekDay;
+        }
+        this.groupSessions.add(groupSession);
+        groupSession.setGroupClass(this);
+        return true;
+    }
+
+
+    public boolean addSubscription(GroupClassSubscription groupClassSubscription){
+        if (groupClassSubscription == null) {
+            return false;
+        }
+        groupClassSubscription.setGroupClass(this);
+        this.subscriptions.add(groupClassSubscription);
+        return true;
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof GroupClass that)) return false;
+        return id != null && id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, weekDay, capacity);
+        return getClass().hashCode();
     }
 }

@@ -2,14 +2,15 @@ package gr.aueb.gym.domain;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
-@Table(name = "subscriptions")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "subscription_type")
-public abstract class Subscription {
+@Table(name = "subscription")
+public class Subscription {
 
     @Id
     @Column(name = "id")
@@ -30,16 +31,28 @@ public abstract class Subscription {
     @JoinColumn(name = "member_id", referencedColumnName = "id", nullable = false)
     private Member member;
 
+    @Column(name = "monthly_fee", precision = 10, scale = 2)
+    private BigDecimal monthlyFee;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "subscription",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private Set<GroupClassSubscription> groupSubscriptions = new HashSet<>();
+
+
     public Subscription() {
     }
 
-    public Subscription(Long id, LocalDate startDate, LocalDate endDate, SubscriptionStatus status, Member member) {
+    public Subscription(Long id, LocalDate startDate, LocalDate endDate, SubscriptionStatus status, BigDecimal monthlyFee, Member member, Set<GroupClassSubscription> groupSubscriptions) {
         this.id = id;
         this.startDate = startDate;
         this.endDate = endDate;
         this.status = status;
+        this.monthlyFee = monthlyFee;
         this.member = member;
+        this.groupSubscriptions = groupSubscriptions;
     }
+
 
     public Long getId() {
         return id;
@@ -54,6 +67,9 @@ public abstract class Subscription {
     }
 
     public void setStartDate(LocalDate startDate) {
+        if (endDate != null && startDate != null && startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Start date cannot be after end date");
+        }
         this.startDate = startDate;
     }
 
@@ -62,6 +78,9 @@ public abstract class Subscription {
     }
 
     public void setEndDate(LocalDate endDate) {
+        if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
+            throw new IllegalArgumentException("End date cannot be before start date");
+        }
         this.endDate = endDate;
     }
 
@@ -81,14 +100,43 @@ public abstract class Subscription {
         this.member = member;
     }
 
+    public BigDecimal getMonthlyFee() {
+        return monthlyFee;
+    }
+
+    public void setMonthlyFee(BigDecimal monthlyFee) {
+        this.monthlyFee = monthlyFee;
+    }
+
+    public Set<GroupClassSubscription> getGroupSubscriptions() {
+        return groupSubscriptions;
+    }
+
+    public boolean isActive(LocalDate date) {
+        if (status != SubscriptionStatus.ACTIVE || date == null) {
+            return false;
+        }
+        return !date.isBefore(startDate) && !date.isAfter(endDate);
+    }
+
+    public boolean addGroupSubscriptions(GroupClassSubscription groupClassSubscription) {
+        if (groupClassSubscription == null ) {
+            return false;
+        }
+        this.groupSubscriptions.add(groupClassSubscription);
+        groupClassSubscription.setSubscription(this);
+        return true;
+    }
+
     @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof Subscription subscription)) return false;
-        return Objects.equals(getId(), subscription.getId()) && Objects.equals(getStartDate(), subscription.getStartDate()) && Objects.equals(getEndDate(), subscription.getEndDate()) && getStatus() == subscription.getStatus() && Objects.equals(getMember(), subscription.getMember());
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Subscription that)) return false;
+        return id != null && id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getStartDate(), getEndDate(), getStatus(), getMember());
+        return getClass().hashCode();
     }
 }

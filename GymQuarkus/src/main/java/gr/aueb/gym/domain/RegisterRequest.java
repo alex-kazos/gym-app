@@ -3,14 +3,15 @@ package gr.aueb.gym.domain;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
-@Table(name = "RegisterRequest")
+@Table(name = "register_request")
 public class RegisterRequest {
     @Id
     @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Integer id;
+    private Long id;
 
     @Column(name = "dateTime", nullable = false)
     private LocalDateTime dateTime;
@@ -33,8 +34,12 @@ public class RegisterRequest {
         this.member = member;
     }
 
-    public int getId() {
+    public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public LocalDateTime getDateTime() {
@@ -59,5 +64,18 @@ public class RegisterRequest {
 
     public void setMember(Member member) {
         this.member = member;
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof RegisterRequest that)) return false;
+        return id != null && id.equals(that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

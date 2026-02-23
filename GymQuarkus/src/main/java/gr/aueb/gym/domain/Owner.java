@@ -3,30 +3,36 @@ package gr.aueb.gym.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "owners")
+@Table(name = "owners",
+       uniqueConstraints = @UniqueConstraint(name = "unique_owner_email", columnNames = {"email"}))
 public class Owner {
 
     @Id
     @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Integer id;
+    private Long id;
 
     @Embedded
     private PersonalInfo personalInfo;
 
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "gym_id", nullable = false, unique = true)
+    private Gym gym;
+
     public Owner() {
     }
 
-    public Owner(Integer id, PersonalInfo personalInfo) {
+    public Owner(Long id, PersonalInfo personalInfo, Gym gym) {
         this.id = id;
         this.personalInfo = personalInfo;
+        this.gym = gym;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -36,5 +42,25 @@ public class Owner {
 
     public void setPersonalInfo(PersonalInfo personalInfo) {
         this.personalInfo = personalInfo;
+    }
+
+    public Gym getGym() {
+        return gym;
+    }
+
+    public void setGym(Gym gym) {
+        this.gym = gym;
+    }
+
+    @Override
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Owner that)) return false;
+        return id != null && id.equals(that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }
