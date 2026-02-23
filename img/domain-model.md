@@ -59,6 +59,7 @@ class GroupClass {
 class GroupSession {
     Date
     Time
+    Capacity
 }
 
 class Room {
@@ -92,6 +93,7 @@ Member "1" -- "1" RegisterRequest : submits
 Member "1" -- "*" Subscription : owns
 Member "1" -- "*" Booking : makes
 Member "1" -- "*" Payment : charged
+Member "1" -- "*" AttendanceRecord : has
 
 Subscription "1" -- "*" GroupClassSubscription : includes
 
