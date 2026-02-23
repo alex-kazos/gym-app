@@ -34,16 +34,14 @@ public class Subscription {
     @Column(name = "monthly_fee", precision = 10, scale = 2)
     private BigDecimal monthlyFee;
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "subscription",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "subscription", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<GroupClassSubscription> groupSubscriptions = new HashSet<>();
-
 
     public Subscription() {
     }
 
-    public Subscription(Long id, LocalDate startDate, LocalDate endDate, SubscriptionStatus status, BigDecimal monthlyFee, Member member, Set<GroupClassSubscription> groupSubscriptions) {
+    public Subscription(Long id, LocalDate startDate, LocalDate endDate, SubscriptionStatus status,
+            BigDecimal monthlyFee, Member member, Set<GroupClassSubscription> groupSubscriptions) {
         this.id = id;
         this.startDate = startDate;
         this.endDate = endDate;
@@ -52,7 +50,6 @@ public class Subscription {
         this.member = member;
         this.groupSubscriptions = groupSubscriptions;
     }
-
 
     public Long getId() {
         return id;
@@ -105,6 +102,9 @@ public class Subscription {
     }
 
     public void setMonthlyFee(BigDecimal monthlyFee) {
+        if (monthlyFee != null && monthlyFee.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Monthly fee cannot be negative");
+        }
         this.monthlyFee = monthlyFee;
     }
 
@@ -120,7 +120,7 @@ public class Subscription {
     }
 
     public boolean addGroupSubscriptions(GroupClassSubscription groupClassSubscription) {
-        if (groupClassSubscription == null ) {
+        if (groupClassSubscription == null) {
             return false;
         }
         this.groupSubscriptions.add(groupClassSubscription);
@@ -130,8 +130,10 @@ public class Subscription {
 
     @Override
     public final boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Subscription that)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Subscription that))
+            return false;
         return id != null && id.equals(that.id);
     }
 
