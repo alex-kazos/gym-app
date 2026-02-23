@@ -67,8 +67,10 @@ public class Member {
         }
         
         AttendanceRecord record = new AttendanceRecord();
+        AttendanceType type = AttendanceType.OPEN_GYM;
         record.setDateTime(LocalDateTime.now());
-        record.setAttendanceType(AttendanceType.ATTENDED);
+        record.setAttendanceType(type);
+        record.setAttendanceStatus(AttendanceStatus.ATTENDED);
         addAttendanceRecord(record);
         return true;
     }

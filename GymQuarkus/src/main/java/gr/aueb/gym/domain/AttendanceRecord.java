@@ -15,6 +15,10 @@ public class AttendanceRecord {
     private LocalDateTime dateTime;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "attendance_status", nullable = false)
+    private AttendanceStatus attendanceStatus;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "attendance_type", nullable = false)
     private AttendanceType attendanceType;
 
@@ -29,15 +33,15 @@ public class AttendanceRecord {
     public AttendanceRecord() {
     }
 
-    public AttendanceRecord(LocalDateTime dateTime, AttendanceType attendanceType, Member member) {
+    public AttendanceRecord(LocalDateTime dateTime, AttendanceStatus attendanceStatus, Member member) {
         this.dateTime = dateTime;
-        this.attendanceType = attendanceType;
+        this.attendanceStatus = attendanceStatus;
         this.member = member;
     }
 
-    public AttendanceRecord(LocalDateTime dateTime, AttendanceType attendanceType, Booking booking, Member member) {
+    public AttendanceRecord(LocalDateTime dateTime, AttendanceStatus attendanceStatus, Booking booking, Member member) {
         this.dateTime = dateTime;
-        this.attendanceType = attendanceType;
+        this.attendanceStatus = attendanceStatus;
         this.booking = booking;
         this.member = member;
     }
@@ -58,12 +62,12 @@ public class AttendanceRecord {
         this.dateTime = dateTime;
     }
 
-    public AttendanceType getAttendanceType() {
-        return attendanceType;
+    public AttendanceStatus getAttendanceStatus() {
+        return attendanceStatus;
     }
 
-    public void setAttendanceType(AttendanceType attendanceType) {
-        this.attendanceType = attendanceType;
+    public void setAttendanceStatus(AttendanceStatus attendanceStatus) {
+        this.attendanceStatus = attendanceStatus;
     }
 
     public Booking getBooking() {
@@ -80,6 +84,14 @@ public class AttendanceRecord {
 
     public void setMember(Member member) {
         this.member = member;
+    }
+
+    public AttendanceType getAttendanceType() {
+        return attendanceType;
+    }
+
+    public void setAttendanceType(AttendanceType attendanceType) {
+        this.attendanceType = attendanceType;
     }
 
     @Override

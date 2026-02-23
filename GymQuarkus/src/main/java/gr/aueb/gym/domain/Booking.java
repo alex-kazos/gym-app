@@ -49,8 +49,8 @@ public class Booking {
     }
 
 
-    public boolean markAttendance(AttendanceType type) {
-        if (type == null || attendanceRecord != null || groupSession == null) {
+    public boolean markAttendance(AttendanceStatus status) {
+        if (status == null || attendanceRecord != null || groupSession == null) {
             return false;
         }
 
@@ -66,7 +66,9 @@ public class Booking {
         }
 
         AttendanceRecord record = new AttendanceRecord();
+        AttendanceType type = AttendanceType.GROUP_CLASS;
         record.setAttendanceType(type);
+        record.setAttendanceStatus(status);
         record.setDateTime(LocalDateTime.now());
         record.setMember(this.member);
         this.setAttendanceRecord(record);

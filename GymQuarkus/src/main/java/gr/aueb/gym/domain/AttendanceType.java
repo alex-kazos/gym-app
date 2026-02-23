@@ -1,6 +1,6 @@
 package gr.aueb.gym.domain;
 
 public enum AttendanceType {
-    ATTENDED,
-    NO_SHOW
+    OPEN_GYM,
+    GROUP_CLASS
 }

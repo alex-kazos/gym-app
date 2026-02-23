@@ -6,7 +6,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
-@Table(name = "register_request")
+@Table(name = "register_request",
+    uniqueConstraints = {@UniqueConstraint(columnNames = {"member_id"})})
 public class RegisterRequest {
     @Id
     @Column(name = "id")

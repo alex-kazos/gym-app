@@ -7,7 +7,6 @@ import jakarta.persistence.Entity;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
 
 @Entity
 @DiscriminatorValue("PAY_PER_ATTENDANCE")
@@ -60,9 +59,9 @@ public class PayPerAttendanceSubscription extends GroupClassSubscription {
                 if (sessionDate.getMonth() == billingMonth.getMonth() && sessionDate.getYear() == billingMonth.getYear()) {
                     AttendanceRecord record = booking.getAttendanceRecord();
                     if (record != null) {
-                        if (record.getAttendanceType() == AttendanceType.ATTENDED) {
+                        if (record.getAttendanceStatus() == AttendanceStatus.ATTENDED) {
                             total = total.add(attendanceFee != null ? attendanceFee : BigDecimal.ZERO);
-                        } else if (record.getAttendanceType() == AttendanceType.NO_SHOW) {
+                        } else if (record.getAttendanceStatus() == AttendanceStatus.NO_SHOW) {
                             total = total.add(noShowFee != null ? noShowFee : BigDecimal.ZERO);
                         }
                     }
