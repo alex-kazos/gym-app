@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests cover:
  * - Construction (valid dates, invalid date ordering, negative monthlyFee)
  * - Status logic (ACTIVE / EXPIRED / FUTURE via isActive() and status field)
- * - Equality / identity semantics (JPA-style id-based equals/hashCode)
+ * - Equality / identity semantics
  */
 @DisplayName("Subscription")
 class SubscriptionTest {
@@ -230,10 +230,7 @@ class SubscriptionTest {
         @Test
         @DisplayName("A transient subscription IS equal to itself by reference (this == o guard)")
         void transientSubscriptionIsEqualToItselfByReference() {
-            // Subscription.equals() starts with `if (this == o) return true`, so a
-            // transient
-            // object (id==null) still returns true when compared to itself by reference.
-            // This is standard Java / JPA practice.
+            // object (id==null) returns true when compared to itself by reference.
             Subscription a = buildTransient(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31));
 
             assertTrue(a.equals(a),
