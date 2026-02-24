@@ -108,8 +108,8 @@ public class GroupClass {
         this.subscriptions = subscriptions;
     }
 
-    public boolean addGroupSession(GroupSession groupSession){
-        if (groupSession == null){
+    public boolean addGroupSession(GroupSession groupSession) {
+        if (groupSession == null) {
             return false;
         }
         this.groupSessions.add(groupSession);
@@ -117,8 +117,7 @@ public class GroupClass {
         return true;
     }
 
-
-    public boolean addSubscription(GroupClassSubscription groupClassSubscription){
+    public boolean addSubscription(GroupClassSubscription groupClassSubscription) {
         if (groupClassSubscription == null) {
             return false;
         }
@@ -127,11 +126,12 @@ public class GroupClass {
         return true;
     }
 
-
     @Override
     public final boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof GroupClass that)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof GroupClass that))
+            return false;
         return id != null && id.equals(that.id);
     }
 

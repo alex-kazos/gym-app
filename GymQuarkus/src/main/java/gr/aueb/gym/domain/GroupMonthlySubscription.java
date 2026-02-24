@@ -33,6 +33,12 @@ public class GroupMonthlySubscription extends GroupClassSubscription {
     }
 
     public void setMonthlyFee(BigDecimal monthlyFee) {
+        if (monthlyFee == null) {
+            throw new IllegalArgumentException("Monthly fee must not be null");
+        }
+        if (monthlyFee.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Monthly fee must be non-negative");
+        }
         this.monthlyFee = monthlyFee;
     }
 
@@ -41,10 +47,10 @@ public class GroupMonthlySubscription extends GroupClassSubscription {
         if (billingMonth == null || subscription == null) {
             return BigDecimal.ZERO;
         }
-        
+
         LocalDate startOfMonth = billingMonth.withDayOfMonth(1);
         LocalDate endOfMonth = billingMonth.withDayOfMonth(billingMonth.lengthOfMonth());
-        
+
         if (subscription.getStartDate().isAfter(endOfMonth) || subscription.getEndDate().isBefore(startOfMonth)) {
             return BigDecimal.ZERO;
         }
