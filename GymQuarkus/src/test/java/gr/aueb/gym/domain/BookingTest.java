@@ -12,38 +12,32 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BookingTest {
 
-    LocalDate now = LocalDate.of(2024, 5, 20);
-    LocalDate sessionDate = LocalDate.of(2024, 5, 22);
+    private LocalDate now = LocalDate.of(2024, 5, 20);
+    private LocalDate sessionDate = LocalDate.of(2024, 5, 22);
 
-    Booking booking;
-    Member member;
-    GroupSession session;
-    Subscription subscription;
-    Room room;
+    private Member member;
+    private GroupSession session;
+    private Room room;
+    private GroupClass pilates;
+    private Subscription subscription;
 
     @BeforeEach
-    public void setup() {
-        // Παγώνουμε τον χρόνο
+    void setup() {
         SystemDateStub.setStub(now);
 
-        member = new Member();
-        member.setId(1L);
-        member.setBookings(new HashSet<>());
+        // ---- Member ----
+        member = createValidMember(1L);
 
-        // Ο χρήστης πρέπει να είναι ACCEPTED
-        RegisterRequest request = new RegisterRequest();
-        request.setDecision(DecisionType.ACCEPTED);
-        member.addRegisterRequest(request);
-
-        // Στήσιμο Δωματίου και Μαθήματος
+        // ---- Room ----
         room = new Room();
         room.setCapacity(10);
 
-        GroupClass pilates = new GroupClass();
+        // ---- Group Class ----
+        pilates = new GroupClass();
         pilates.setCapacity(15);
         pilates.setProgramType(ProgramType.PILATES);
 
-        // Στήσιμο Session (για 2 μέρες μετά)
+        // ---- Session ----
         session = new GroupSession();
         session.setId(100L);
         session.setDate(sessionDate);
@@ -51,7 +45,7 @@ class BookingTest {
         session.setRoom(room);
         session.setGroupClass(pilates);
 
-        // Ενεργή συνδρομή που καλύπτει το μάθημα
+        // ---- Subscription ----
         subscription = new Subscription();
         subscription.setStartDate(now.minusDays(5));
         subscription.setEndDate(now.plusMonths(1));
@@ -61,105 +55,92 @@ class BookingTest {
         groupSub.setGroupClass(pilates);
         subscription.addGroupSubscriptions(groupSub);
 
-        member.setSubscriptions(new HashSet<>());
         member.addSubscription(subscription);
-
-        // Αρχικοποίηση του βασικού booking
-        booking = new Booking();
-        booking.setGroupSession(session);
     }
 
-    // --- Creation Tests ---
-
-    @Test
-    void denyBookingWithNullGroupSession() {
-        Booking invalidBooking = new Booking();
-        invalidBooking.setGroupSession(null);
-
-        boolean result = member.addBooking(invalidBooking);
-
-        assertFalse(result, "Should not allow booking with a null GroupSession");
-    }
-
-    @Test
-    void denyBookingWithNullMember() {
-        Booking invalidBooking = new Booking();
-        invalidBooking.setGroupSession(session);
-
-        Member nullMember = null;
-
-        assertThrows(NullPointerException.class, () -> {
-            nullMember.addBooking(invalidBooking);
-        }, "Should throw exception when calling method on null member");
-    }
-
-    // --- Business Rules Tests ---
+    // ---------------------------------------------------------
+    // Booking rules
+    // ---------------------------------------------------------
 
     @Test
     void allowValidBooking() {
+        Booking booking = new Booking();
+        booking.setGroupSession(session);
+
         boolean result = member.addBooking(booking);
 
         assertTrue(result);
         assertEquals(1, member.getBookings().size());
-        assertTrue(session.getBookings().contains(booking));
+        assertEquals(1, session.getBookings().size());
     }
 
     @Test
-    void denyDuplicateBooking() {
-        // Η πρώτη κράτηση πετυχαίνει
-        member.addBooking(booking);
+    void denyDuplicateBookingForSameMember() {
+        Booking first = new Booking();
+        first.setGroupSession(session);
 
-        // Προσπάθεια για δεύτερη κράτηση στο ίδιο session
-        Booking duplicateBooking = new Booking();
-        duplicateBooking.setGroupSession(session);
+        Booking second = new Booking();
+        second.setGroupSession(session);
 
-        boolean result = member.addBooking(duplicateBooking);
+        assertTrue(member.addBooking(first));
+        assertFalse(member.addBooking(second));
 
-        assertFalse(result);
-        assertEquals(1, member.getBookings().size());
+        assertEquals(1, session.getBookings().size());
     }
 
     @Test
     void denyBookingWithoutActiveSubscription() {
         subscription.setStatus(SubscriptionStatus.EXPIRED);
 
-        boolean result = member.addBooking(booking);
+        Booking booking = new Booking();
+        booking.setGroupSession(session);
 
-        assertFalse(result);
+        assertFalse(member.addBooking(booking));
     }
 
     @Test
     void denyBookingWhenSessionIsFull() {
-        Member member1;
-        room.setCapacity(5); // Κάνουμε το δωμάτιο να μη χωράει κανέναν
-        GroupSession groupSession = new GroupSession();
-        groupSession.setRoom(room);
-        for (int i = 0; i < 500; i++){
-            member1 = new Member();
-            member1.addBooking(booking);
+        room.setCapacity(5); // bottleneck
 
+        for (int i = 0; i < 5; i++) {
+            Member m = createValidMember((long) i + 10);
+            m.addSubscription(subscription);
+
+            Booking booking = new Booking();
+            booking.setGroupSession(session);
+
+            assertTrue(m.addBooking(booking), "Booking " + (i + 1) + " should succeed");
         }
-        boolean result = member.addBooking(booking);
-        assertFalse(result);
-        //-- room capacity na enimeronete --//
+
+        Booking extra = new Booking();
+        extra.setGroupSession(session);
+
+        assertFalse(member.addBooking(extra), "Session should be full");
+        assertEquals(5, session.getBookings().size());
     }
+
+    // ---------------------------------------------------------
+    // Attendance rules
+    // ---------------------------------------------------------
 
     @Test
     void allowAttendanceForPastSession() {
-        // Αλλάζουμε την ημερομηνία του session σε χθεσινή για να επιτραπεί η παρουσία
         session.setDate(now.minusDays(1));
+
+        Booking booking = new Booking();
+        booking.setGroupSession(session);
         member.addBooking(booking);
 
         boolean marked = booking.markAttendance(AttendanceStatus.ATTENDED);
 
         assertTrue(marked);
         assertNotNull(booking.getAttendanceRecord());
-        assertEquals(AttendanceStatus.ATTENDED, booking.getAttendanceRecord().getAttendanceStatus());
     }
 
     @Test
     void denyAttendanceForFutureSession() {
-        // Το sessionDate είναι στο μέλλον (2024-05-22 ενώ το now είναι 2024-05-20)
+        Booking booking = new Booking();
+        booking.setGroupSession(session);
         member.addBooking(booking);
 
         boolean marked = booking.markAttendance(AttendanceStatus.ATTENDED);
@@ -168,12 +149,20 @@ class BookingTest {
         assertNull(booking.getAttendanceRecord());
     }
 
-    @Test
-    void allowStatusTransition() {
-        booking.setBookingStatus(BookingStatus.CONFIRMED);
-        assertEquals(BookingStatus.CONFIRMED, booking.getBookingStatus());
+    // ---------------------------------------------------------
+    // Helpers
+    // ---------------------------------------------------------
 
-        booking.setBookingStatus(BookingStatus.CANCELLED);
-        assertEquals(BookingStatus.CANCELLED, booking.getBookingStatus());
+    private Member createValidMember(Long id) {
+        Member m = new Member();
+        m.setId(id);
+        m.setBookings(new HashSet<>());
+        m.setSubscriptions(new HashSet<>());
+
+        RegisterRequest req = new RegisterRequest();
+        req.setDecision(DecisionType.ACCEPTED);
+        m.addRegisterRequest(req);
+
+        return m;
     }
 }

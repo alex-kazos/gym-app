@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -139,19 +138,21 @@ public class GroupSession {
         return bookings.stream().noneMatch(b -> b.getMember().equals(member));
     }
 
-    public boolean addBooking(Booking booking){
-        if (booking == null) {
+    public boolean addBooking(Member member, Booking booking) {
+        if (booking == null || member == null) {
             return false;
         }
 
-        if (isFull()) {
+        if (!canBook(member)) {
             return false;
         }
 
-        this.bookings.add(booking);
+        bookings.add(booking);
         booking.setGroupSession(this);
+        booking.setMember(member);
+
         return true;
-    }
+        }
 
     public boolean removeBooking(Booking booking) {
         if (booking != null && this.bookings.contains(booking)) {

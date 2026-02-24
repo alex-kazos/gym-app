@@ -146,16 +146,18 @@ public class Member {
         }
 
         GroupSession session = booking.getGroupSession();
-        if (!session.canBook(this)) {
+
+        boolean added = session.addBooking(this, booking);
+
+        if (!added) {
             return false;
         }
 
-        booking.setMember(this);
         this.bookings.add(booking);
-        session.addBooking(booking);
+        booking.setMember(this);
+
         return true;
     }
-
 
     public boolean addRegisterRequest(RegisterRequest registerRequest) {
         if (registerRequest == null) {
