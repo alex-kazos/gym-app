@@ -131,10 +131,12 @@ public class Subscription {
 
     @Override
     public final boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof Subscription that))
+        }
+        if (!(o instanceof Subscription that)) {
             return false;
+        }
         return id != null && id.equals(that.id);
     }
 
