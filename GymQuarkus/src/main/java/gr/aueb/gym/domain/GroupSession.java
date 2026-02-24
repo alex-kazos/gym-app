@@ -42,13 +42,12 @@ public class GroupSession {
     public GroupSession() {
     }
 
-    public GroupSession(Long id, LocalDate date, LocalTime time, GroupClass groupClass, Room room, Set<Booking> bookings) {
+    public GroupSession(Long id, LocalDate date, LocalTime time, GroupClass groupClass, Room room) {
         this.id = id;
         this.date = date;
         this.time = time;
         this.groupClass = groupClass;
         this.room = room;
-        this.bookings = bookings;
     }
 
     // Getters και Setters
@@ -77,6 +76,9 @@ public class GroupSession {
     }
 
     public void setRoom(Room room) {
+        if (room == null){
+            throw new IllegalArgumentException("Cannot set null Room to Group session");
+        }
         this.room = room;
     }
 
@@ -141,7 +143,7 @@ public class GroupSession {
         if (booking == null) {
             return false;
         }
-        
+
         if (isFull()) {
             return false;
         }
@@ -149,6 +151,15 @@ public class GroupSession {
         this.bookings.add(booking);
         booking.setGroupSession(this);
         return true;
+    }
+
+    public boolean removeBooking(Booking booking) {
+        if (booking != null && this.bookings.contains(booking)) {
+            this.bookings.remove(booking);
+            booking.setGroupSession(null); // Ενημερώνει και την άλλη πλευρά (both sides)
+            return true;
+        }
+        return false;
     }
 
 
