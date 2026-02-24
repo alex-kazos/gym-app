@@ -26,7 +26,8 @@ public class PayPerAttendanceSubscription extends GroupClassSubscription {
         this.noShowFee = noShowFee;
     }
 
-    public PayPerAttendanceSubscription(Long id, Subscription subscription, GroupClass groupClass, BigDecimal attendanceFee, BigDecimal noShowFee) {
+    public PayPerAttendanceSubscription(Long id, Subscription subscription, GroupClass groupClass,
+            BigDecimal attendanceFee, BigDecimal noShowFee) {
         super(id, subscription, groupClass);
         this.attendanceFee = attendanceFee;
         this.noShowFee = noShowFee;
@@ -50,13 +51,16 @@ public class PayPerAttendanceSubscription extends GroupClassSubscription {
 
     @Override
     public BigDecimal calculateFee(List<Booking> bookings, LocalDate billingMonth) {
-        if (bookings == null || billingMonth == null) return BigDecimal.ZERO;
+        if (bookings == null || billingMonth == null)
+            return BigDecimal.ZERO;
 
         BigDecimal total = BigDecimal.ZERO;
         for (Booking booking : bookings) {
-            if (booking.getGroupSession() != null && booking.getGroupSession().getGroupClass().equals(getGroupClass())) {
+            if (booking.getGroupSession() != null
+                    && booking.getGroupSession().getGroupClass().equals(getGroupClass())) {
                 LocalDate sessionDate = booking.getGroupSession().getDate();
-                if (sessionDate.getMonth() == billingMonth.getMonth() && sessionDate.getYear() == billingMonth.getYear()) {
+                if (sessionDate.getMonth() == billingMonth.getMonth()
+                        && sessionDate.getYear() == billingMonth.getYear()) {
                     AttendanceRecord record = booking.getAttendanceRecord();
                     if (record != null) {
                         if (record.getAttendanceStatus() == AttendanceStatus.ATTENDED) {
