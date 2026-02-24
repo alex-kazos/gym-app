@@ -2,8 +2,7 @@ package gr.aueb.gym.domain;
 
 import jakarta.persistence.*;
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Entity
 @Table(name = "rooms",
@@ -21,12 +20,12 @@ public class Room {
     private int capacity;
 
     @OneToMany(mappedBy = "room", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private List<GroupSession> groupSessions;
+    private Set<GroupSession> groupSessions = new HashSet<>();
 
     public Room() {
     }
 
-    public Room(Long id, String roomName, int capacity, List<GroupSession> groupSessions) {
+    public Room(Long id, String roomName, int capacity, Set<GroupSession> groupSessions) {
         this.id = id;
         this.roomName = roomName;
         this.capacity = capacity;
@@ -46,7 +45,11 @@ public class Room {
         return capacity;
     }
 
+
     public void setCapacity(int capacity) {
+        if (capacity <= 0) {
+            throw new RuntimeException("Room Capacity must be positive");
+        }
         this.capacity = capacity;
     }
 
@@ -59,8 +62,12 @@ public class Room {
     }
 
 
-    public List<GroupSession> getGroupSessions() {
+    public Set<GroupSession> getGroupSessions() {
         return groupSessions;
+    }
+
+    public void setGroupSessions(Set<GroupSession> groupSessions) {
+        this.groupSessions = groupSessions;
     }
 
     public boolean addGroupSession(GroupSession groupSession) {
@@ -83,5 +90,8 @@ public class Room {
     @Override
     public int hashCode() {
         return getClass().hashCode();
+    }
+
+    public void setGroupSessions(ArrayList<Object> objects) {
     }
 }
