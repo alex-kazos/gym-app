@@ -12,7 +12,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for the Subscription domain entity.
+ * Unit tests for  {@link Subscription}.
  *
  * Tests cover:
  * - Construction (valid dates, invalid date ordering, negative monthlyFee)

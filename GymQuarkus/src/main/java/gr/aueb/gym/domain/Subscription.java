@@ -102,6 +102,7 @@ public class Subscription {
     }
 
     public void setMonthlyFee(BigDecimal monthlyFee) {
+        // Possibly change like the GroupMonthlySubscription setMonthlyFee method, to throw an exception if the fee is null or negative
         if (monthlyFee != null && monthlyFee.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Monthly fee cannot be negative");
         }
