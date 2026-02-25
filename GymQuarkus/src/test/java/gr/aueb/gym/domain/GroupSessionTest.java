@@ -23,6 +23,7 @@ class GroupSessionTest {
         // ---- Room ----
         room = new Room();
         room.setId(1L);
+        room.setRoomName("Studio A");
         room.setCapacity(2);
 
         // ---- Trainer & GroupClass ----
@@ -58,22 +59,6 @@ class GroupSessionTest {
         assertThrows(IllegalArgumentException.class,
                 () -> groupSession.setRoom(null));
     }
-
-    @Test
-    void denyBookingWhenRoomCapacityReached() {
-        room.setCapacity(1);
-
-        Booking b1 = new Booking();
-        b1.setGroupSession(session);
-        assertTrue(member1.addBooking(b1));
-
-        assertTrue(session.isFull());
-
-        Booking b2 = new Booking();
-        b2.setGroupSession(session);
-        assertFalse(member2.addBooking(b2));
-    }
-
 
     // -------------------------------------------------
     // Capacity rules
@@ -154,6 +139,107 @@ class GroupSessionTest {
 
         assertFalse(session.getBookings().contains(booking));
         assertNull(booking.getGroupSession());
+    }
+
+    // -------------------------------------------------
+    // Equality / HashCode
+    // -------------------------------------------------
+
+    @Test
+    void sessionsWithSameIdShouldBeEqual() {
+        GroupSession s1 = new GroupSession();
+        GroupSession s2 = new GroupSession();
+
+        s1.setId(1L);
+        s2.setId(1L);
+
+        assertEquals(s1, s2);
+    }
+
+    @Test
+    void sessionsWithDifferentIdShouldNotBeEqual() {
+        GroupSession s1 = new GroupSession();
+        GroupSession s2 = new GroupSession();
+
+        s1.setId(1L);
+        s2.setId(2L);
+
+        assertNotEquals(s1, s2);
+    }
+
+    @Test
+    void sessionsWithNullIdShouldNotBeEqual() {
+        GroupSession s1 = new GroupSession();
+        GroupSession s2 = new GroupSession();
+
+        assertNotEquals(s1, s2);
+    }
+
+    // -------------------------------------------------
+    // canBook branch coverage
+    // -------------------------------------------------
+
+    @Test
+    void cannotBookWhenMemberIsNull() {
+        assertFalse(session.canBook(null));
+    }
+
+    @Test
+    void cannotBookWhenSessionIsFull() {
+        Booking b1 = new Booking();
+        b1.setGroupSession(session);
+        member1.addBooking(b1);
+
+        Booking b2 = new Booking();
+        b2.setGroupSession(session);
+        member2.addBooking(b2);
+
+        assertTrue(session.isFull());
+        assertFalse(session.canBook(member3));
+    }
+
+    @Test
+    void cannotBookWithoutSubscription() {
+        Member m = createValidMember(20L);
+        m.getSubscriptions().clear();
+
+        assertFalse(session.canBook(m));
+    }
+
+    @Test
+    void cannotBookWithoutGroupClassSubscription() {
+        Member m = createValidMember(21L);
+        // remove group subscriptions
+        m.getSubscriptions().forEach(s -> s.getGroupSubscriptions().clear());
+
+        assertFalse(session.canBook(m));
+    }
+
+    @Test
+    void cannotBookTwiceForSameMember() {
+        Booking b1 = new Booking();
+        b1.setGroupSession(session);
+        member1.addBooking(b1);
+
+        assertFalse(session.canBook(member1));
+    }
+
+    @Test
+    void canBookValidMember() {
+        Booking b = new Booking();
+        b.setGroupSession(session);
+
+        assertTrue(session.canBook(member3));
+    }
+
+    // -------------------------------------------------
+    // Room + GroupClass checks
+    // -------------------------------------------------
+
+    @Test
+    void roomAndGroupClassConsistency() {
+        assertEquals(room, session.getRoom());
+        assertEquals(groupClass, session.getGroupClass());
     }
 
     // -------------------------------------------------

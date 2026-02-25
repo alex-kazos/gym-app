@@ -25,19 +25,15 @@ class BookingTest {
     void setup() {
         SystemDateStub.setStub(now);
 
-        // ---- Member ----
         member = createValidMember(1L);
 
-        // ---- Room ----
         room = new Room();
         room.setCapacity(10);
 
-        // ---- Group Class ----
         pilates = new GroupClass();
         pilates.setCapacity(15);
         pilates.setProgramType(ProgramType.PILATES);
 
-        // ---- Session ----
         session = new GroupSession();
         session.setId(100L);
         session.setDate(sessionDate);
@@ -45,7 +41,6 @@ class BookingTest {
         session.setRoom(room);
         session.setGroupClass(pilates);
 
-        // ---- Subscription ----
         subscription = new Subscription();
         subscription.setStartDate(now.minusDays(5));
         subscription.setEndDate(now.plusMonths(1));
@@ -100,7 +95,7 @@ class BookingTest {
 
     @Test
     void denyBookingWhenSessionIsFull() {
-        room.setCapacity(5); // bottleneck
+        room.setCapacity(5);
 
         for (int i = 0; i < 5; i++) {
             Member m = createValidMember((long) i + 10);
@@ -109,13 +104,13 @@ class BookingTest {
             Booking booking = new Booking();
             booking.setGroupSession(session);
 
-            assertTrue(m.addBooking(booking), "Booking " + (i + 1) + " should succeed");
+            assertTrue(m.addBooking(booking));
         }
 
         Booking extra = new Booking();
         extra.setGroupSession(session);
 
-        assertFalse(member.addBooking(extra), "Session should be full");
+        assertFalse(member.addBooking(extra));
         assertEquals(5, session.getBookings().size());
     }
 
@@ -147,6 +142,52 @@ class BookingTest {
 
         assertFalse(marked);
         assertNull(booking.getAttendanceRecord());
+    }
+
+    // ✅ 1.3 groupSession == null
+    @Test
+    void denyAttendanceWhenGroupSessionIsNull() {
+        Booking booking = new Booking();
+        booking.setGroupSession(null);
+
+        boolean marked = booking.markAttendance(AttendanceStatus.ATTENDED);
+
+        assertFalse(marked);
+        assertNull(booking.getAttendanceRecord());
+    }
+
+    // ---------------------------------------------------------
+    // Equality rules (αυτό που σου είπαν)
+    // ---------------------------------------------------------
+
+    @Test
+    void bookingsWithSameIdShouldBeEqual() {
+        Booking b1 = new Booking();
+        Booking b2 = new Booking();
+
+        b1.setId(10L);
+        b2.setId(10L);
+
+        assertEquals(b1, b2);
+    }
+
+    @Test
+    void bookingsWithDifferentIdShouldNotBeEqual() {
+        Booking b1 = new Booking();
+        Booking b2 = new Booking();
+
+        b1.setId(10L);
+        b2.setId(20L);
+
+        assertNotEquals(b1, b2);
+    }
+
+    @Test
+    void bookingsWithNullIdShouldNotBeEqual() {
+        Booking b1 = new Booking();
+        Booking b2 = new Booking();
+
+        assertNotEquals(b1, b2);
     }
 
     // ---------------------------------------------------------
