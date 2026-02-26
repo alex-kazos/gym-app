@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SystemDate.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.util</a> &gt; <span class="el_source">SystemDate.java</span></div><h1>SystemDate.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.util;
+
+import java.time.LocalDate;
+
+
+public class SystemDate {
+
+<span class="nc" id="L8">    protected SystemDate() { }</span>
+
+    private static LocalDate stub;
+
+    protected static void setStub(LocalDate stubDate) {
+<span class="fc" id="L13">        stub = stubDate;</span>
+<span class="fc" id="L14">    }</span>
+
+    protected static void removeStub() {
+<span class="nc" id="L17">        stub = null;</span>
+<span class="nc" id="L18">    }</span>
+
+    public static LocalDate now() {
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        return stub == null ? LocalDate.now() : stub;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

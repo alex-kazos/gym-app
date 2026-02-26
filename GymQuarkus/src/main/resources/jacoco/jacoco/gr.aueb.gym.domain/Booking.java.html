@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Booking.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.domain</a> &gt; <span class="el_source">Booking.java</span></div><h1>Booking.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.domain;
+
+import gr.aueb.gym.util.SystemDate;
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+@Entity
+@Table(name = &quot;bookings&quot;,
+        uniqueConstraints = @UniqueConstraint(
+                name = &quot;unique_booking_member_session&quot;,
+                columnNames = {&quot;member_id&quot;, &quot;group_session_id&quot;}))
+public class Booking {
+
+    @Id
+    @Column(name = &quot;id&quot;)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Column(name = &quot;date_time&quot;)
+    private LocalDateTime localDateTime;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;booking_status&quot;)
+    private BookingStatus bookingStatus;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;group_session_id&quot;, referencedColumnName = &quot;id&quot;, nullable = false)
+    private GroupSession groupSession;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;member_id&quot;, referencedColumnName = &quot;id&quot;, nullable = false)
+    private Member member;
+
+    @OneToOne(mappedBy = &quot;booking&quot;, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private AttendanceRecord attendanceRecord;
+
+<span class="fc" id="L40">    public Booking() {</span>
+<span class="fc" id="L41">    }</span>
+
+<span class="nc" id="L43">    public Booking(Long id, LocalDateTime localDateTime, BookingStatus bookingStatus, GroupSession groupSession, Member member) {</span>
+<span class="nc" id="L44">        this.id = id;</span>
+<span class="nc" id="L45">        this.localDateTime = localDateTime;</span>
+<span class="nc" id="L46">        this.bookingStatus = bookingStatus;</span>
+<span class="nc" id="L47">        this.groupSession = groupSession;</span>
+<span class="nc" id="L48">        this.member = member;</span>
+<span class="nc" id="L49">    }</span>
+
+
+    public boolean markAttendance(AttendanceStatus status) {
+<span class="pc bpc" id="L53" title="2 of 6 branches missed.">        if (status == null || attendanceRecord != null || groupSession == null) {</span>
+<span class="fc" id="L54">            return false;</span>
+        }
+
+<span class="fc" id="L57">        LocalDate today = SystemDate.now();</span>
+<span class="fc" id="L58">        LocalTime now = LocalTime.now();</span>
+
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (groupSession.getDate().isAfter(today)) {</span>
+<span class="fc" id="L61">            return false;</span>
+        }
+
+<span class="pc bpc" id="L64" title="3 of 4 branches missed.">        if (groupSession.getDate().equals(today) &amp;&amp; groupSession.getTime().isAfter(now)) {</span>
+<span class="nc" id="L65">            return false;</span>
+        }
+
+<span class="fc" id="L68">        AttendanceRecord record = new AttendanceRecord();</span>
+<span class="fc" id="L69">        AttendanceType type = AttendanceType.GROUP_CLASS;</span>
+<span class="fc" id="L70">        record.setAttendanceType(type);</span>
+<span class="fc" id="L71">        record.setAttendanceStatus(status);</span>
+<span class="fc" id="L72">        record.setDateTime(LocalDateTime.now());</span>
+<span class="fc" id="L73">        record.setMember(this.member);</span>
+<span class="fc" id="L74">        this.setAttendanceRecord(record);</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        if (this.member != null) {</span>
+<span class="fc" id="L76">            this.member.addAttendanceRecord(record);</span>
+        }
+        
+<span class="fc" id="L79">        return true;</span>
+    }
+
+    public AttendanceRecord getAttendanceRecord() {
+<span class="fc" id="L83">        return attendanceRecord;</span>
+    }
+
+    public void setAttendanceRecord(AttendanceRecord attendanceRecord) {
+<span class="fc" id="L87">        this.attendanceRecord = attendanceRecord;</span>
+<span class="pc bpc" id="L88" title="2 of 4 branches missed.">        if (attendanceRecord != null &amp;&amp; attendanceRecord.getBooking() != this) {</span>
+<span class="fc" id="L89">            attendanceRecord.setBooking(this);</span>
+        }
+<span class="fc" id="L91">    }</span>
+
+
+    public Long getId() {
+<span class="fc" id="L95">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L99">        this.id = id;</span>
+<span class="fc" id="L100">    }</span>
+
+    public LocalDateTime getLocalDateTime() {
+<span class="nc" id="L103">        return localDateTime;</span>
+    }
+
+    public void setLocalDateTime(LocalDateTime localDateTime) {
+<span class="fc" id="L107">        this.localDateTime = localDateTime;</span>
+<span class="fc" id="L108">    }</span>
+
+    public BookingStatus getBookingStatus() {
+<span class="fc" id="L111">        return bookingStatus;</span>
+    }
+
+    public void setBookingStatus(BookingStatus bookingStatus) {
+<span class="fc" id="L115">        this.bookingStatus = bookingStatus;</span>
+<span class="fc" id="L116">    }</span>
+
+    public GroupSession getGroupSession() {
+<span class="fc" id="L119">        return groupSession;</span>
+    }
+
+    public void setGroupSession(GroupSession groupSession) {
+<span class="fc" id="L123">        this.groupSession = groupSession;</span>
+<span class="fc" id="L124">    }</span>
+
+    public Member getMember() {
+<span class="fc" id="L127">        return member;</span>
+    }
+
+    public void setMember(Member member) {
+<span class="fc" id="L131">        this.member = member;</span>
+<span class="fc" id="L132">    }</span>
+
+    @Override
+    public final boolean equals(Object o) {
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">        if (this == o) return true;</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (!(o instanceof Booking that)) return false;</span>
+<span class="fc bfc" id="L138" title="All 4 branches covered.">        return id != null &amp;&amp; id.equals(that.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L143">        return getClass().hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

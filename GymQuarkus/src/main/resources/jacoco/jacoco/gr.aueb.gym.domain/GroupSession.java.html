@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GroupSession.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.domain</a> &gt; <span class="el_source">GroupSession.java</span></div><h1>GroupSession.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.domain;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = &quot;group_sessions&quot;)
+public class GroupSession {
+
+    @Id
+    @Column(name = &quot;id&quot;)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Column(name = &quot;date&quot;, nullable = false)
+    private LocalDate date;
+
+    @Column(name = &quot;local_time&quot;, nullable = false)
+    private LocalTime time;
+
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;group_class_id&quot;, referencedColumnName = &quot;id&quot;, nullable = false)
+    private GroupClass groupClass;
+
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;room_id&quot;, nullable = false, referencedColumnName = &quot;id&quot;)
+    private Room room;
+
+
+<span class="pc" id="L36">    @OneToMany(fetch = FetchType.LAZY, mappedBy = &quot;groupSession&quot;)</span>
+    private Set&lt;Booking&gt; bookings = new HashSet&lt;&gt;();
+
+
+    // Default constructor για JPA
+<span class="fc" id="L41">    public GroupSession() {</span>
+<span class="fc" id="L42">    }</span>
+
+<span class="nc" id="L44">    public GroupSession(Long id, LocalDate date, LocalTime time, GroupClass groupClass, Room room) {</span>
+<span class="nc" id="L45">        this.id = id;</span>
+<span class="nc" id="L46">        this.date = date;</span>
+<span class="nc" id="L47">        this.time = time;</span>
+<span class="nc" id="L48">        this.groupClass = groupClass;</span>
+<span class="nc" id="L49">        this.room = room;</span>
+<span class="nc" id="L50">    }</span>
+
+    // Getters και Setters
+    public Long getId() {
+<span class="fc" id="L54">        return id;</span>
+    }
+
+    public LocalDate getDate() {
+<span class="fc" id="L58">        return date;</span>
+    }
+
+    public void setDate(LocalDate date) {
+<span class="fc" id="L62">        this.date = date;</span>
+<span class="fc" id="L63">    }</span>
+
+    public LocalTime getTime() {
+<span class="fc" id="L66">        return time;</span>
+    }
+
+    public void setTime(LocalTime time) {
+<span class="fc" id="L70">        this.time = time;</span>
+<span class="fc" id="L71">    }</span>
+
+    public Room getRoom() {
+<span class="fc" id="L74">        return room;</span>
+    }
+
+    public void setRoom(Room room) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (room == null){</span>
+<span class="fc" id="L79">            throw new IllegalArgumentException(&quot;Cannot set null Room to Group session&quot;);</span>
+        }
+<span class="fc" id="L81">        this.room = room;</span>
+<span class="fc" id="L82">    }</span>
+
+    public void setId(Long id) {
+<span class="fc" id="L85">        this.id = id;</span>
+<span class="fc" id="L86">    }</span>
+
+    public GroupClass getGroupClass() {
+<span class="fc" id="L89">        return groupClass;</span>
+    }
+
+    public void setGroupClass(GroupClass groupClass) {
+<span class="fc" id="L93">        this.groupClass = groupClass;</span>
+<span class="fc" id="L94">    }</span>
+
+    public Set&lt;Booking&gt; getBookings() {
+<span class="fc" id="L97">        return bookings;</span>
+    }
+
+
+
+    public boolean isFull() {
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (groupClass == null) {</span>
+<span class="nc" id="L104">            return false;</span>
+        }
+        
+<span class="fc" id="L107">        int effectiveCapacity = groupClass.getCapacity();</span>
+<span class="pc bpc" id="L108" title="2 of 4 branches missed.">        if (room != null &amp;&amp; room.getCapacity() &gt; 0) {</span>
+<span class="fc" id="L109">            effectiveCapacity = Math.min(effectiveCapacity, room.getCapacity());</span>
+        }
+        
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        return bookings.size() &gt;= effectiveCapacity;</span>
+    }
+
+
+    public boolean canBook(Member member) {
+<span class="fc bfc" id="L117" title="All 4 branches covered.">        if (member == null || isFull()) {</span>
+<span class="fc" id="L118">            return false;</span>
+        }
+
+<span class="pc bpc" id="L121" title="2 of 4 branches missed.">        if (member.getRegisterRequest() == null || member.getRegisterRequest().getDecision() != DecisionType.ACCEPTED) {</span>
+<span class="nc" id="L122">            return false;</span>
+        }
+
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (!member.hasActiveBaseSubscription(this.date)) {</span>
+<span class="fc" id="L126">            return false;</span>
+        }
+
+<span class="fc" id="L129">        boolean hasClassSub = member.getSubscriptions().stream()</span>
+<span class="fc" id="L130">                .filter(s -&gt; s.isActive(this.date))</span>
+<span class="fc" id="L131">                .flatMap(s -&gt; s.getGroupSubscriptions().stream())</span>
+<span class="fc" id="L132">                .anyMatch(gs -&gt; gs.getGroupClass().equals(this.groupClass));</span>
+
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        if (!hasClassSub) {</span>
+<span class="fc" id="L135">            return false;</span>
+        }
+
+<span class="fc" id="L138">        return bookings.stream().noneMatch(b -&gt; b.getMember().equals(member));</span>
+    }
+
+    public boolean addBooking(Member member, Booking booking) {
+<span class="pc bpc" id="L142" title="2 of 4 branches missed.">        if (booking == null || member == null) {</span>
+<span class="nc" id="L143">            return false;</span>
+        }
+
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        if (!canBook(member)) {</span>
+<span class="fc" id="L147">            return false;</span>
+        }
+
+<span class="fc" id="L150">        bookings.add(booking);</span>
+<span class="fc" id="L151">        booking.setGroupSession(this);</span>
+<span class="fc" id="L152">        booking.setMember(member);</span>
+
+<span class="fc" id="L154">        return true;</span>
+        }
+
+    public boolean removeBooking(Booking booking) {
+<span class="pc bpc" id="L158" title="2 of 4 branches missed.">        if (booking != null &amp;&amp; this.bookings.contains(booking)) {</span>
+<span class="fc" id="L159">            this.bookings.remove(booking);</span>
+<span class="fc" id="L160">            booking.setGroupSession(null); // Ενημερώνει και την άλλη πλευρά (both sides)</span>
+<span class="fc" id="L161">            return true;</span>
+        }
+<span class="nc" id="L163">        return false;</span>
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        if (this == o) return true;</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        if (!(o instanceof GroupSession that)) return false;</span>
+<span class="fc bfc" id="L171" title="All 4 branches covered.">        return id != null &amp;&amp; id.equals(that.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L176">        return getClass().hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

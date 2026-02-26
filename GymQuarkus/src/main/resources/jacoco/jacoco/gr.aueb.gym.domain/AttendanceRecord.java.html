@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AttendanceRecord.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.domain</a> &gt; <span class="el_source">AttendanceRecord.java</span></div><h1>AttendanceRecord.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.domain;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;attendance_records&quot;)
+public class AttendanceRecord {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Column(name = &quot;date_time&quot;, nullable = false)
+    private LocalDateTime dateTime;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;attendance_status&quot;, nullable = false)
+    private AttendanceStatus attendanceStatus;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;attendance_type&quot;, nullable = false)
+    private AttendanceType attendanceType;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;booking_id&quot;, nullable = true, unique = true)
+    private Booking booking;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;member_id&quot;, nullable = false)
+    private Member member;
+
+<span class="fc" id="L33">    public AttendanceRecord() {</span>
+<span class="fc" id="L34">    }</span>
+
+<span class="fc" id="L36">    public AttendanceRecord(LocalDateTime dateTime, AttendanceStatus attendanceStatus, Member member) {</span>
+<span class="fc" id="L37">        this.dateTime = dateTime;</span>
+<span class="fc" id="L38">        this.attendanceStatus = attendanceStatus;</span>
+<span class="fc" id="L39">        this.member = member;</span>
+<span class="fc" id="L40">    }</span>
+
+<span class="fc" id="L42">    public AttendanceRecord(LocalDateTime dateTime, AttendanceStatus attendanceStatus, Booking booking, Member member) {</span>
+<span class="fc" id="L43">        this.dateTime = dateTime;</span>
+<span class="fc" id="L44">        this.attendanceStatus = attendanceStatus;</span>
+<span class="fc" id="L45">        this.booking = booking;</span>
+<span class="fc" id="L46">        this.member = member;</span>
+<span class="fc" id="L47">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L50">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L54">        this.id = id;</span>
+<span class="fc" id="L55">    }</span>
+
+    public LocalDateTime getDateTime() {
+<span class="fc" id="L58">        return dateTime;</span>
+    }
+
+    public void setDateTime(LocalDateTime dateTime) {
+<span class="fc" id="L62">        this.dateTime = dateTime;</span>
+<span class="fc" id="L63">    }</span>
+
+    public AttendanceStatus getAttendanceStatus() {
+<span class="fc" id="L66">        return attendanceStatus;</span>
+    }
+
+    public void setAttendanceStatus(AttendanceStatus attendanceStatus) {
+<span class="fc" id="L70">        this.attendanceStatus = attendanceStatus;</span>
+<span class="fc" id="L71">    }</span>
+
+    public Booking getBooking() {
+<span class="fc" id="L74">        return booking;</span>
+    }
+
+    public void setBooking(Booking booking) {
+<span class="fc" id="L78">        this.booking = booking;</span>
+<span class="fc" id="L79">    }</span>
+
+    public Member getMember() {
+<span class="fc" id="L82">        return member;</span>
+    }
+
+    public void setMember(Member member) {
+<span class="fc" id="L86">        this.member = member;</span>
+<span class="fc" id="L87">    }</span>
+
+    public AttendanceType getAttendanceType() {
+<span class="fc" id="L90">        return attendanceType;</span>
+    }
+
+    public void setAttendanceType(AttendanceType attendanceType) {
+<span class="fc" id="L94">        this.attendanceType = attendanceType;</span>
+<span class="fc" id="L95">    }</span>
+
+    @Override
+    public final boolean equals(Object o) {
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (this == o) return true;</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (!(o instanceof AttendanceRecord that)) return false;</span>
+<span class="fc bfc" id="L101" title="All 4 branches covered.">        return id != null &amp;&amp; id.equals(that.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L106">        return getClass().hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegisterRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.domain</a> &gt; <span class="el_source">RegisterRequest.java</span></div><h1>RegisterRequest.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.domain;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+@Entity
+@Table(name = &quot;register_request&quot;,
+    uniqueConstraints = {@UniqueConstraint(columnNames = {&quot;member_id&quot;})})
+public class RegisterRequest {
+    @Id
+    @Column(name = &quot;id&quot;)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Column(name = &quot;dateTime&quot;, nullable = false)
+    private LocalDateTime dateTime;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;decision_type&quot;)
+    private DecisionType decision;
+
+    @OneToOne
+    @JoinColumn(name = &quot;member_id&quot;, nullable = false)
+    private Member member;
+
+<span class="fc" id="L28">    public RegisterRequest() {</span>
+<span class="fc" id="L29">    }</span>
+
+
+<span class="fc" id="L32">    public RegisterRequest(LocalDateTime dateTime, DecisionType decision, Member member) {</span>
+<span class="fc" id="L33">        this.dateTime = dateTime;</span>
+<span class="fc" id="L34">        this.decision = decision;</span>
+<span class="fc" id="L35">        this.member = member;</span>
+<span class="fc" id="L36">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L39">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L43">        this.id = id;</span>
+<span class="fc" id="L44">    }</span>
+
+    public LocalDateTime getDateTime() {
+<span class="fc" id="L47">        return dateTime;</span>
+    }
+
+    public void setDateTime(LocalDateTime dateTime) {
+<span class="fc" id="L51">        this.dateTime = dateTime;</span>
+<span class="fc" id="L52">    }</span>
+
+    public DecisionType getDecision() {
+<span class="fc" id="L55">        return decision;</span>
+    }
+
+    public void setDecision(DecisionType decision) {
+<span class="fc" id="L59">        this.decision = decision;</span>
+<span class="fc" id="L60">    }</span>
+
+    public Member getMember() {
+<span class="fc" id="L63">        return member;</span>
+    }
+
+    public void setMember(Member member) {
+<span class="fc" id="L67">        this.member = member;</span>
+<span class="fc" id="L68">    }</span>
+
+
+    @Override
+    public final boolean equals(Object o) {
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (this == o) return true;</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (!(o instanceof RegisterRequest that)) return false;</span>
+<span class="fc bfc" id="L75" title="All 4 branches covered.">        return id != null &amp;&amp; id.equals(that.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L80">        return getClass().hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

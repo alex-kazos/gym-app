@@ -57,13 +57,12 @@ public class Initializer {
         gym.setName("The Iron Gym");
         gym.setLocation("Athens");
         gym.setOwner(owner);
-        owner.setGym(gym);
 
         PersonalInfo trainerInfo = new PersonalInfo("Jack", "Black", "jack.black@gym.com");
         Trainer trainer = new Trainer();
         trainer.setPersonalInfo(trainerInfo);
-        trainer.setGym(gym);
         trainer.setTrainerType(TrainerType.GROUP_TRAINER);
+        gym.addTrainer(trainer);
 
         PersonalInfo memberInfo = new PersonalInfo("Alice", "Wonderland", "alice@gym.com");
         Member member = new Member();
@@ -72,8 +71,7 @@ public class Initializer {
         RegisterRequest registerRequest = new RegisterRequest();
         registerRequest.setDateTime(LocalDateTime.now());
         registerRequest.setDecision(DecisionType.ACCEPTED);
-        registerRequest.setMember(member);
-        member.setRegisterRequest(registerRequest);
+        member.addRegisterRequest(registerRequest);
 
         Room room = new Room();
         room.setRoomName("Room A");
@@ -86,6 +84,25 @@ public class Initializer {
         groupClass.setGym(gym);
         groupClass.setTrainer(trainer);
 
+        Subscription sub = new Subscription();
+        sub.setStartDate(LocalDate.now());
+        sub.setEndDate(LocalDate.now().plusMonths(1));
+        sub.setStatus(SubscriptionStatus.ACTIVE);
+        sub.setMonthlyFee(new BigDecimal("50.00"));
+
+        GroupMonthlySubscription groupMonthly = new GroupMonthlySubscription();
+        groupMonthly.setGroupClass(groupClass);
+        groupMonthly.setMonthlyFee(new BigDecimal("20.00"));
+        sub.addGroupSubscriptions(groupMonthly);
+
+        PayPerAttendanceSubscription payPerAttendance = new PayPerAttendanceSubscription();
+        payPerAttendance.setGroupClass(groupClass);
+        payPerAttendance.setAttendanceFee(new BigDecimal("10.00"));
+        payPerAttendance.setNoShowFee(new BigDecimal("5.00"));
+        sub.addGroupSubscriptions(payPerAttendance);
+
+        member.addSubscription(sub);
+
         GroupSession session = new GroupSession();
         session.setDate(LocalDate.now());
         session.setTime(LocalTime.of(10, 0));
@@ -96,32 +113,14 @@ public class Initializer {
         booking.setLocalDateTime(LocalDateTime.now());
         booking.setBookingStatus(BookingStatus.CONFIRMED);
         booking.setGroupSession(session);
-        booking.setMember(member);
+        member.addBooking(booking);
 
         AttendanceRecord attendance = new AttendanceRecord();
         attendance.setDateTime(LocalDateTime.now());
         attendance.setAttendanceStatus(AttendanceStatus.ATTENDED);
         attendance.setAttendanceType(AttendanceType.GROUP_CLASS);
         attendance.setBooking(booking);
-        attendance.setMember(member);
-
-        Subscription sub = new Subscription();
-        sub.setStartDate(LocalDate.now());
-        sub.setEndDate(LocalDate.now().plusMonths(1));
-        sub.setStatus(SubscriptionStatus.ACTIVE);
-        sub.setMonthlyFee(new BigDecimal("50.00"));
-        sub.setMember(member);
-
-        GroupMonthlySubscription groupMonthly = new GroupMonthlySubscription();
-        groupMonthly.setSubscription(sub);
-        groupMonthly.setGroupClass(groupClass);
-        groupMonthly.setMonthlyFee(new BigDecimal("20.00"));
-
-        PayPerAttendanceSubscription payPerAttendance = new PayPerAttendanceSubscription();
-        payPerAttendance.setSubscription(sub);
-        payPerAttendance.setGroupClass(groupClass);
-        payPerAttendance.setAttendanceFee(new BigDecimal("10.00"));
-        payPerAttendance.setNoShowFee(new BigDecimal("5.00"));
+        member.addAttendanceRecord(attendance);
 
         Payment payment = new Payment();
         payment.setMember(member);
@@ -132,16 +131,11 @@ public class Initializer {
         em.persist(gym);
         em.persist(owner);
         em.persist(trainer);
-        em.persist(member);
-        em.persist(registerRequest);
         em.persist(room);
         em.persist(groupClass);
         em.persist(session);
-        em.persist(booking);
-        em.persist(attendance);
-        em.persist(sub);
-        em.persist(groupMonthly);
-        em.persist(payPerAttendance);
+        em.persist(member);
+        em.persist(registerRequest);
         em.persist(payment);
 
         tx.commit();

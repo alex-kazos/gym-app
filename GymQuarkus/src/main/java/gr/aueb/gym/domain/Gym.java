@@ -80,7 +80,12 @@ public class Gym {
     }
 
     public void setOwner(Owner owner) {
+        if (owner.getGym() != null && owner.getGym() != this) {
+            throw new IllegalStateException("Owner can have only one gym");
+        }
+
         this.owner = owner;
+        owner.setGym(this);
     }
 
     public Set<Trainer> getTrainers() {
@@ -91,15 +96,14 @@ public class Gym {
         this.trainers = trainers;
     }
 
-    public void addOwner(Owner owner) {
-        this.owner = owner;
-        owner.setGym(this);
-    }
-
 
     public boolean addTrainer(Trainer trainer) {
         if (trainer == null ) {
-            return false;
+            throw new IllegalArgumentException("Cannot add Null trainer to Gym");
+        }
+
+        if (this.trainers.contains(trainer)){
+            throw new IllegalArgumentException("Cannot add same trainer twice");
         }
         this.trainers.add(trainer);
         trainer.setGym(this);

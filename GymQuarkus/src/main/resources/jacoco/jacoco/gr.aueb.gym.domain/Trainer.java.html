@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Trainer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.domain</a> &gt; <span class="el_source">Trainer.java</span></div><h1>Trainer.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.domain;
+
+import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = &quot;trainers&quot;,
+       uniqueConstraints = @UniqueConstraint(name = &quot;unique_trainer_email&quot;, columnNames = {&quot;email&quot;}))
+public class Trainer {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Embedded
+    private PersonalInfo personalInfo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;trainer_type&quot;)
+    private TrainerType trainerType;
+
+<span class="fc" id="L25">    @OneToMany(fetch = FetchType.LAZY, mappedBy = &quot;trainer&quot;)</span>
+    private Set&lt;GroupClass&gt; groupClasses = new HashSet&lt;&gt;();
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;gym_id&quot;, referencedColumnName = &quot;id&quot;, nullable = false)
+    private Gym gym;
+
+
+<span class="fc" id="L33">    public Trainer() {</span>
+<span class="fc" id="L34">    }</span>
+
+
+<span class="fc" id="L37">    public Trainer(Long id, PersonalInfo personalInfo, Gym gym, Set&lt;GroupClass&gt; groupClasses) {</span>
+<span class="fc" id="L38">        this.id = id;</span>
+<span class="fc" id="L39">        this.personalInfo = personalInfo;</span>
+<span class="fc" id="L40">        this.gym = gym;</span>
+<span class="fc" id="L41">        this.groupClasses = groupClasses;</span>
+<span class="fc" id="L42">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L45">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L49">        this.id = id;</span>
+<span class="fc" id="L50">    }</span>
+
+    public PersonalInfo getPersonalInfo() {
+<span class="fc" id="L53">        return personalInfo;</span>
+    }
+
+    public void setPersonalInfo(PersonalInfo personalInfo) {
+<span class="fc" id="L57">        this.personalInfo = personalInfo;</span>
+<span class="fc" id="L58">    }</span>
+
+    public TrainerType getTrainerType() {
+<span class="fc" id="L61">        return trainerType;</span>
+    }
+
+    public void setTrainerType(TrainerType trainerType) {
+<span class="fc" id="L65">        this.trainerType = trainerType;</span>
+<span class="fc" id="L66">    }</span>
+
+    public Set&lt;GroupClass&gt; getGroupClasses() {
+<span class="fc" id="L69">        return groupClasses;</span>
+    }
+
+    public void setGroupClasses(Set&lt;GroupClass&gt; groupClasses) {
+<span class="fc" id="L73">        this.groupClasses = groupClasses;</span>
+<span class="fc" id="L74">    }</span>
+
+    public Gym getGym() {
+<span class="fc" id="L77">        return gym;</span>
+    }
+
+    public void setGym(Gym gym) {
+<span class="fc" id="L81">        this.gym = gym;</span>
+<span class="fc" id="L82">    }</span>
+
+    public boolean addGroupClass(GroupClass groupClass) {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (groupClass == null) {</span>
+<span class="fc" id="L86">            return false;</span>
+        }
+<span class="fc" id="L88">        this.groupClasses.add(groupClass);</span>
+<span class="fc" id="L89">        groupClass.setTrainer(this);</span>
+<span class="fc" id="L90">        return true;</span>
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (this == o) return true;</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (!(o instanceof Trainer that)) return false;</span>
+<span class="fc bfc" id="L98" title="All 4 branches covered.">        return id != null &amp;&amp; id.equals(that.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L103">        return getClass().hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

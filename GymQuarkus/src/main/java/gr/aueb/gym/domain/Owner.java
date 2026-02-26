@@ -1,5 +1,6 @@
 package gr.aueb.gym.domain;
 
+import jakarta.annotation.Nonnull;
 import jakarta.persistence.*;
 
 @Entity
@@ -23,6 +24,9 @@ public class Owner {
     }
 
     public Owner(Long id, PersonalInfo personalInfo, Gym gym) {
+        if (gym == null) {
+            throw new IllegalArgumentException("Gym cannot be null");
+        }
         this.id = id;
         this.personalInfo = personalInfo;
         this.gym = gym;
@@ -49,6 +53,9 @@ public class Owner {
     }
 
     public void setGym(Gym gym) {
+        if (gym == null) {
+            throw new IllegalArgumentException("Owner should have a gym");
+        }
         this.gym = gym;
     }
 

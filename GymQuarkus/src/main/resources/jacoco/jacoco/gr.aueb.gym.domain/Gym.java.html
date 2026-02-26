@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Gym.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.domain</a> &gt; <span class="el_source">Gym.java</span></div><h1>Gym.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.domain;
+
+import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = &quot;gyms&quot;,
+       uniqueConstraints = @UniqueConstraint(name = &quot;unique_gym_name&quot;, columnNames = {&quot;name&quot;}))
+public class Gym {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Column(name = &quot;name&quot;)
+    private String name;
+
+    @Column(name = &quot;location&quot;)
+    private String location;
+
+<span class="fc" id="L23">    @OneToMany(mappedBy = &quot;gym&quot;)</span>
+    private Set&lt;GroupClass&gt; groupClasses = new HashSet&lt;&gt;();
+
+    /// fetch = FetchType.LAZY to the non-owning side of the @OneToOne association will not affect the loading.
+    @OneToOne(mappedBy = &quot;gym&quot;,cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Owner owner;
+
+
+<span class="fc" id="L31">    @OneToMany(fetch = FetchType.LAZY, mappedBy = &quot;gym&quot;, orphanRemoval = true)</span>
+    private Set&lt;Trainer&gt; trainers = new HashSet&lt;&gt;();
+
+<span class="fc" id="L34">    public Gym() {</span>
+<span class="fc" id="L35">    }</span>
+
+<span class="fc" id="L37">    public Gym(Long id, String name, String location, Owner owner, Set&lt;Trainer&gt; trainers) {</span>
+<span class="fc" id="L38">        this.id = id;</span>
+<span class="fc" id="L39">        this.name = name;</span>
+<span class="fc" id="L40">        this.location = location;</span>
+<span class="fc" id="L41">        this.owner = owner;</span>
+<span class="fc" id="L42">        this.trainers = trainers;</span>
+<span class="fc" id="L43">    }</span>
+
+
+    public Long getId() {
+<span class="fc" id="L47">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L51">        this.id = id;</span>
+<span class="fc" id="L52">    }</span>
+
+    public String getName() {
+<span class="fc" id="L55">        return name;</span>
+    }
+
+    public void setName(String name) {
+<span class="fc" id="L59">        this.name = name;</span>
+<span class="fc" id="L60">    }</span>
+
+    public String getLocation() {
+<span class="fc" id="L63">        return location;</span>
+    }
+
+    public void setLocation(String location) {
+<span class="fc" id="L67">        this.location = location;</span>
+<span class="fc" id="L68">    }</span>
+
+    public Set&lt;GroupClass&gt; getGroupClasses() {
+<span class="nc" id="L71">        return groupClasses;</span>
+    }
+
+    public void setGroupClasses(Set&lt;GroupClass&gt; groupClasses) {
+<span class="nc" id="L75">        this.groupClasses = groupClasses;</span>
+<span class="nc" id="L76">    }</span>
+
+    public Owner getOwner() {
+<span class="fc" id="L79">        return owner;</span>
+    }
+
+    public void setOwner(Owner owner) {
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">        if (owner.getGym() != null &amp;&amp; owner.getGym() != this) {</span>
+<span class="fc" id="L84">            throw new IllegalStateException(&quot;Owner can have only one gym&quot;);</span>
+        }
+
+<span class="fc" id="L87">        this.owner = owner;</span>
+<span class="fc" id="L88">        owner.setGym(this);</span>
+<span class="fc" id="L89">    }</span>
+
+    public Set&lt;Trainer&gt; getTrainers() {
+<span class="fc" id="L92">        return trainers;</span>
+    }
+
+    public void setTrainers(Set&lt;Trainer&gt; trainers) {
+<span class="fc" id="L96">        this.trainers = trainers;</span>
+<span class="fc" id="L97">    }</span>
+
+
+    public boolean addTrainer(Trainer trainer) {
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (trainer == null ) {</span>
+<span class="fc" id="L102">            throw new IllegalArgumentException(&quot;Cannot add Null trainer to Gym&quot;);</span>
+        }
+
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (this.trainers.contains(trainer)){</span>
+<span class="fc" id="L106">            throw new IllegalArgumentException(&quot;Cannot add same trainer twice&quot;);</span>
+        }
+<span class="fc" id="L108">        this.trainers.add(trainer);</span>
+<span class="fc" id="L109">        trainer.setGym(this);</span>
+<span class="fc" id="L110">        return true;</span>
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        if (this == o) return true;</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        if (!(o instanceof Gym that)) return false;</span>
+<span class="nc bnc" id="L118" title="All 4 branches missed.">        return id != null &amp;&amp; id.equals(that.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L123">        return getClass().hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

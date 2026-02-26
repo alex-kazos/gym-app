@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Member.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.domain</a> &gt; <span class="el_source">Member.java</span></div><h1>Member.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.domain;
+
+import gr.aueb.gym.util.SystemDate;
+import jakarta.annotation.Nonnull;
+import jakarta.persistence.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Entity
+@Table(name = &quot;members&quot;, 
+       uniqueConstraints = @UniqueConstraint(name = &quot;unique_member_email&quot;, columnNames = {&quot;email&quot;}))
+public class Member {
+
+    @Id
+    @Column(name = &quot;id&quot;)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Embedded
+    @Nonnull
+    private PersonalInfo personalInfo;
+
+<span class="fc" id="L29">    @OneToMany(mappedBy = &quot;member&quot;, cascade = CascadeType.ALL, orphanRemoval = true)</span>
+    private Set&lt;Booking&gt; bookings = new HashSet&lt;&gt;();
+
+    // Σχέσεις με RegisterRequest
+    @OneToOne(mappedBy = &quot;member&quot;, cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private RegisterRequest registerRequest;
+
+<span class="fc" id="L36">    @OneToMany(mappedBy = &quot;member&quot;, cascade = CascadeType.ALL, orphanRemoval = true)</span>
+    private Set&lt;Subscription&gt; subscriptions = new HashSet&lt;&gt;();
+
+<span class="fc" id="L39">    @OneToMany(mappedBy = &quot;member&quot;, cascade = CascadeType.ALL, orphanRemoval = true)</span>
+    private Set&lt;AttendanceRecord&gt; attendanceRecords = new HashSet&lt;&gt;();
+
+<span class="fc" id="L42">    public Member() {</span>
+<span class="fc" id="L43">    }</span>
+
+<span class="fc" id="L45">    public Member(Long id, @Nonnull PersonalInfo personalInfo, Set&lt;Booking&gt; bookings, RegisterRequest registerRequest, Set&lt;Subscription&gt; subscriptions) {</span>
+<span class="fc" id="L46">        this.id = id;</span>
+<span class="fc" id="L47">        this.personalInfo = personalInfo;</span>
+<span class="fc" id="L48">        this.bookings = bookings;</span>
+<span class="fc" id="L49">        this.registerRequest = registerRequest;</span>
+<span class="fc" id="L50">        this.subscriptions = subscriptions;</span>
+<span class="fc" id="L51">    }</span>
+
+    public void addAttendanceRecord(AttendanceRecord record) {
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (record != null) {</span>
+<span class="fc" id="L55">            record.setMember(this);</span>
+<span class="fc" id="L56">            this.attendanceRecords.add(record);</span>
+        }
+<span class="fc" id="L58">    }</span>
+
+    public Set&lt;AttendanceRecord&gt; getAttendanceRecords() {
+<span class="nc" id="L61">        return attendanceRecords;</span>
+    }
+
+    public boolean recordOpenGymVisit() {
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (!hasActiveBaseSubscription(SystemDate.now())) {</span>
+<span class="nc" id="L66">            return false;</span>
+        }
+        
+<span class="nc" id="L69">        AttendanceRecord record = new AttendanceRecord();</span>
+<span class="nc" id="L70">        AttendanceType type = AttendanceType.OPEN_GYM;</span>
+<span class="nc" id="L71">        record.setDateTime(LocalDateTime.now());</span>
+<span class="nc" id="L72">        record.setAttendanceType(type);</span>
+<span class="nc" id="L73">        record.setAttendanceStatus(AttendanceStatus.ATTENDED);</span>
+<span class="nc" id="L74">        addAttendanceRecord(record);</span>
+<span class="nc" id="L75">        return true;</span>
+    }
+
+    // Getters και setters
+    public Long getId() {
+<span class="fc" id="L80">        return id;</span>
+    }
+
+
+    public RegisterRequest getRegisterRequest() {
+<span class="fc" id="L85">        return registerRequest;</span>
+    }
+
+    public void setRegisterRequest(RegisterRequest registerRequest) {
+<span class="fc" id="L89">        this.registerRequest = registerRequest;</span>
+<span class="fc" id="L90">    }</span>
+
+    public void setId(Long id) {
+<span class="fc" id="L93">        this.id = id;</span>
+<span class="fc" id="L94">    }</span>
+
+    @Nonnull
+    public PersonalInfo getPersonalInfo() {
+<span class="fc" id="L98">        return personalInfo;</span>
+    }
+
+    public void setPersonalInfo(@Nonnull PersonalInfo personalInfo) {
+<span class="fc" id="L102">        this.personalInfo = personalInfo;</span>
+<span class="fc" id="L103">    }</span>
+
+    public Set&lt;Booking&gt; getBookings() {
+<span class="fc" id="L106">        return bookings;</span>
+    }
+
+    public void setBookings(Set&lt;Booking&gt; bookings) {
+<span class="fc" id="L110">        this.bookings = bookings;</span>
+<span class="fc" id="L111">    }</span>
+
+    public Set&lt;Subscription&gt; getSubscriptions() {
+<span class="fc" id="L114">        return subscriptions;</span>
+    }
+
+
+    public boolean hasActiveBaseSubscription(LocalDate date) {
+<span class="fc" id="L119">        return subscriptions.stream()</span>
+<span class="fc" id="L120">                .anyMatch(s -&gt; s.isActive(date));</span>
+    }
+
+
+
+    public boolean hasGroupSubscription(GroupClass groupClass, LocalDate date) {
+<span class="nc" id="L126">        return subscriptions.stream()</span>
+<span class="nc" id="L127">                .filter(subscription -&gt; subscription.isActive(date))</span>
+<span class="nc" id="L128">                .flatMap(subscription -&gt; subscription.getGroupSubscriptions().stream())</span>
+<span class="nc" id="L129">                .anyMatch(groupClassSubscription -&gt; groupClassSubscription.getGroupClass().equals(groupClass));</span>
+    }
+
+
+    public Set&lt;GroupClassSubscription&gt; getGroupClassSubscriptions() {
+<span class="nc" id="L134">        return subscriptions.stream()</span>
+<span class="nc" id="L135">                .flatMap(subscription -&gt; subscription.getGroupSubscriptions().stream())</span>
+<span class="nc" id="L136">                .collect(Collectors.toSet());</span>
+    }
+
+    public void setSubscriptions(Set&lt;Subscription&gt; subscriptions) {
+<span class="fc" id="L140">        this.subscriptions = subscriptions;</span>
+<span class="fc" id="L141">    }</span>
+
+    public boolean addBooking(Booking booking) {
+<span class="pc bpc" id="L144" title="2 of 4 branches missed.">        if (booking == null || booking.getGroupSession() == null) {</span>
+<span class="nc" id="L145">            return false;</span>
+        }
+
+<span class="fc" id="L148">        GroupSession session = booking.getGroupSession();</span>
+
+<span class="fc" id="L150">        boolean added = session.addBooking(this, booking);</span>
+
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        if (!added) {</span>
+<span class="fc" id="L153">            return false;</span>
+        }
+
+<span class="fc" id="L156">        this.bookings.add(booking);</span>
+<span class="fc" id="L157">        booking.setMember(this);</span>
+
+<span class="fc" id="L159">        return true;</span>
+    }
+
+    public boolean addRegisterRequest(RegisterRequest registerRequest) {
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">        if (registerRequest == null) {</span>
+<span class="nc" id="L164">            return false;</span>
+        }
+<span class="fc" id="L166">        this.registerRequest = registerRequest;</span>
+<span class="fc" id="L167">        registerRequest.setMember(this);</span>
+<span class="fc" id="L168">        return true;</span>
+    }
+
+
+    public boolean addSubscription(Subscription subscription) {
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (subscription == null) {</span>
+<span class="fc" id="L174">            return false;</span>
+        }
+
+<span class="fc bfc" id="L177" title="All 4 branches covered.">        if (registerRequest == null || registerRequest.getDecision() != DecisionType.ACCEPTED) {</span>
+<span class="fc" id="L178">            return false;</span>
+        }
+
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        boolean hasOverlap = subscriptions.stream().anyMatch(s -&gt; s.getStatus() == SubscriptionStatus.ACTIVE &amp;&amp;</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                        !(subscription.getStartDate().isAfter(s.getEndDate()) ||</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">                          subscription.getEndDate().isBefore(s.getStartDate())));</span>
+        
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        if (hasOverlap) {</span>
+<span class="fc" id="L186">            return false;</span>
+        }
+
+<span class="fc" id="L189">        this.subscriptions.add(subscription);</span>
+<span class="fc" id="L190">        subscription.setMember(this);</span>
+<span class="fc" id="L191">        return true;</span>
+    }
+
+    public BigDecimal calculateTotalCharges(LocalDate billingMonth) {
+<span class="nc bnc" id="L195" title="All 2 branches missed.">        if (billingMonth == null) {</span>
+<span class="nc" id="L196">            return BigDecimal.ZERO;</span>
+        }
+
+<span class="nc" id="L199">        BigDecimal total = BigDecimal.ZERO;</span>
+        
+<span class="nc" id="L201">        LocalDate startOfMonth = billingMonth.withDayOfMonth(1);</span>
+<span class="nc" id="L202">        LocalDate endOfMonth = billingMonth.withDayOfMonth(billingMonth.lengthOfMonth());</span>
+        
+<span class="nc" id="L204">        List&lt;Subscription&gt; activeSubs = subscriptions.stream()</span>
+<span class="nc bnc" id="L205" title="All 4 branches missed.">                .filter(subscription -&gt; !(subscription.getStartDate().isAfter(endOfMonth) || subscription.getEndDate().isBefore(startOfMonth)))</span>
+<span class="nc" id="L206">                .toList();</span>
+
+<span class="nc bnc" id="L208" title="All 2 branches missed.">        for (Subscription subscription : activeSubs) {</span>
+<span class="nc bnc" id="L209" title="All 2 branches missed.">            if (subscription.getMonthlyFee() != null) {</span>
+<span class="nc" id="L210">                total = total.add(subscription.getMonthlyFee());</span>
+            }
+            
+<span class="nc bnc" id="L213" title="All 2 branches missed.">            for (GroupClassSubscription groupClassSubscription : subscription.getGroupSubscriptions()) {</span>
+<span class="nc" id="L214">                total = total.add(groupClassSubscription.calculateFee(new java.util.ArrayList&lt;&gt;(this.bookings), billingMonth));</span>
+<span class="nc" id="L215">            }</span>
+<span class="nc" id="L216">        }</span>
+
+<span class="nc" id="L218">        return total;</span>
+    }
+
+
+    @Override
+    public final boolean equals(Object o) {
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        if (this == o) return true;</span>
+<span class="pc bpc" id="L225" title="1 of 2 branches missed.">        if (!(o instanceof Member that)) return false;</span>
+<span class="fc bfc" id="L226" title="All 4 branches covered.">        return id != null &amp;&amp; id.equals(that.id);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="fc" id="L231">        return getClass().hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

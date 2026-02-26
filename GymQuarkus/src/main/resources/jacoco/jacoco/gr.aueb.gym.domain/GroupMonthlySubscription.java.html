@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GroupMonthlySubscription.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gym</a> &gt; <a href="index.source.html" class="el_package">gr.aueb.gym.domain</a> &gt; <span class="el_source">GroupMonthlySubscription.java</span></div><h1>GroupMonthlySubscription.java</h1><pre class="source lang-java linenums">package gr.aueb.gym.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+
+@Entity
+@DiscriminatorValue(&quot;GROUP_MONTHLY&quot;)
+public class GroupMonthlySubscription extends GroupClassSubscription {
+
+    @Column(name = &quot;monthly_fee&quot;, precision = 10, scale = 2)
+    private BigDecimal monthlyFee;
+
+<span class="fc" id="L19">    public GroupMonthlySubscription() {</span>
+<span class="fc" id="L20">    }</span>
+
+<span class="fc" id="L22">    public GroupMonthlySubscription(BigDecimal monthlyFee) {</span>
+<span class="fc" id="L23">        this.monthlyFee = monthlyFee;</span>
+<span class="fc" id="L24">    }</span>
+
+    public GroupMonthlySubscription(Long id, Subscription subscription, GroupClass groupClass, BigDecimal monthlyFee) {
+<span class="fc" id="L27">        super(id, subscription, groupClass);</span>
+<span class="fc" id="L28">        this.monthlyFee = monthlyFee;</span>
+<span class="fc" id="L29">    }</span>
+
+    public BigDecimal getMonthlyFee() {
+<span class="fc" id="L32">        return monthlyFee;</span>
+    }
+
+    public void setMonthlyFee(BigDecimal monthlyFee) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (monthlyFee == null) {</span>
+<span class="fc" id="L37">            throw new IllegalArgumentException(&quot;Monthly fee must not be null&quot;);</span>
+        }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (monthlyFee.compareTo(BigDecimal.ZERO) &lt; 0) {</span>
+<span class="fc" id="L40">            throw new IllegalArgumentException(&quot;Monthly fee must be non-negative&quot;);</span>
+        }
+<span class="fc" id="L42">        this.monthlyFee = monthlyFee;</span>
+<span class="fc" id="L43">    }</span>
+
+    @Override
+    public BigDecimal calculateFee(List&lt;Booking&gt; bookings, LocalDate billingMonth) {
+<span class="fc bfc" id="L47" title="All 4 branches covered.">        if (billingMonth == null || subscription == null) {</span>
+<span class="fc" id="L48">            return BigDecimal.ZERO;</span>
+        }
+
+<span class="fc" id="L51">        LocalDate startOfMonth = billingMonth.withDayOfMonth(1);</span>
+<span class="fc" id="L52">        LocalDate endOfMonth = billingMonth.withDayOfMonth(billingMonth.lengthOfMonth());</span>
+
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        if (subscription.getStartDate().isAfter(endOfMonth) || subscription.getEndDate().isBefore(startOfMonth)) {</span>
+<span class="fc" id="L55">            return BigDecimal.ZERO;</span>
+        }
+
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        return monthlyFee != null ? monthlyFee : BigDecimal.ZERO;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
