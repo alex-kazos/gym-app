@@ -382,7 +382,10 @@ Domain model diagram representing the main entities and their relationships in t
 
 ## Technical Documentation
 
-TODO: Add technical documentation, coding languages, frameworks, and tools used in the project.
+## Test coverage
+Coverage report location:
+`src/main/resources/jacoco/jacoco/index.html`
+
 
 ---
 
