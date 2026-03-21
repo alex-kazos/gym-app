@@ -7,6 +7,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import gr.aueb.gym.util.Fixture;
+
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
@@ -78,28 +81,12 @@ class SubscriptionResourceTest extends IntegrationBase {
     @DisplayName("POST /members/{id}/subscriptions")
     class AddSubscription {
 
-        private static final String NON_OVERLAPPING_BODY = """
-                {
-                  "startDate": "2027-01-01",
-                  "endDate":   "2027-12-31",
-                  "monthlyFee": 60.00
-                }
-                """;
-
-        private static final String OVERLAPPING_BODY = """
-                {
-                  "startDate": "2026-06-01",
-                  "endDate":   "2026-09-30",
-                  "monthlyFee": 60.00
-                }
-                """;
-
         @Test
         @DisplayName("201 – creates a non-overlapping subscription for an accepted member")
         void createsNonOverlappingSubscription() {
             given()
                 .contentType(ContentType.JSON)
-                .body(NON_OVERLAPPING_BODY)
+                .body(Fixture.getSubscriptionRequest("2027-01-01", "2027-12-31", new BigDecimal("60.00")))
             .when()
                 .post("/members/1/subscriptions")
             .then()
@@ -118,7 +105,7 @@ class SubscriptionResourceTest extends IntegrationBase {
         void rejectsOverlappingSubscription() {
             given()
                 .contentType(ContentType.JSON)
-                .body(OVERLAPPING_BODY)
+                .body(Fixture.getSubscriptionRequest("2026-06-01", "2026-09-30", new BigDecimal("60.00")))
             .when()
                 .post("/members/1/subscriptions")
             .then()
@@ -130,7 +117,7 @@ class SubscriptionResourceTest extends IntegrationBase {
         void returns404ForNonExistentMember() {
             given()
                 .contentType(ContentType.JSON)
-                .body(NON_OVERLAPPING_BODY)
+                .body(Fixture.getSubscriptionRequest("2027-01-01", "2027-12-31", new BigDecimal("60.00")))
             .when()
                 .post("/members/9999/subscriptions")
             .then()
@@ -143,24 +130,16 @@ class SubscriptionResourceTest extends IntegrationBase {
             // First non-overlapping sub
             given()
                 .contentType(ContentType.JSON)
-                .body(NON_OVERLAPPING_BODY)
+                .body(Fixture.getSubscriptionRequest("2027-01-01", "2027-12-31", new BigDecimal("60.00")))
             .when()
                 .post("/members/2/subscriptions")
             .then()
                 .statusCode(201);
 
             // A second subscription with different, non-overlapping dates
-            String secondBody = """
-                    {
-                      "startDate": "2028-01-01",
-                      "endDate":   "2028-06-30",
-                      "monthlyFee": 55.00
-                    }
-                    """;
-
             given()
                 .contentType(ContentType.JSON)
-                .body(secondBody)
+                .body(Fixture.getSubscriptionRequest("2028-01-01", "2028-06-30", new BigDecimal("55.00")))
             .when()
                 .post("/members/2/subscriptions")
             .then()

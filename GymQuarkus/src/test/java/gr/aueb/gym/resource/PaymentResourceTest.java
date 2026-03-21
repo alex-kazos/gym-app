@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.math.BigDecimal;
+import gr.aueb.gym.util.Fixture;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
@@ -30,17 +32,9 @@ class PaymentResourceTest extends IntegrationBase {
         @Test
         @DisplayName("201 – creates a payment for an existing member and returns expected fields")
         void createsPaymentForExistingMember() {
-            String body = """
-                    {
-                      "memberId": 4,
-                      "amount": 70.00,
-                      "paymentMethod": "CREDIT_CARD"
-                    }
-                    """;
-
             given()
                 .contentType(ContentType.JSON)
-                .body(body)
+                .body(Fixture.getPaymentRequest(4L, new BigDecimal("70.00"), "CREDIT_CARD"))
             .when()
                 .post("/payments")
             .then()
@@ -56,17 +50,9 @@ class PaymentResourceTest extends IntegrationBase {
         @Test
         @DisplayName("201 – payment status is always PAID")
         void paymentStatusIsAlwaysPaid() {
-            String body = """
-                    {
-                      "memberId": 4,
-                      "amount": 80.00,
-                      "paymentMethod": "CASH"
-                    }
-                    """;
-
             given()
                 .contentType(ContentType.JSON)
-                .body(body)
+                .body(Fixture.getPaymentRequest(4L, new BigDecimal("80.00"), "CASH"))
             .when()
                 .post("/payments")
             .then()
@@ -77,17 +63,9 @@ class PaymentResourceTest extends IntegrationBase {
         @Test
         @DisplayName("201 – paymentDate is automatically set to the first day of the current month")
         void paymentDateIsFirstDayOfCurrentMonth() {
-            String body = """
-                    {
-                      "memberId": 4,
-                      "amount": 50.00,
-                      "paymentMethod": "DEBIT_CARD"
-                    }
-                    """;
-
             given()
                 .contentType(ContentType.JSON)
-                .body(body)
+                .body(Fixture.getPaymentRequest(4L, new BigDecimal("50.00"), "DEBIT_CARD"))
             .when()
                 .post("/payments")
             .then()
@@ -98,17 +76,9 @@ class PaymentResourceTest extends IntegrationBase {
         @Test
         @DisplayName("201 – memberId in response matches the request")
         void memberIdInResponseMatchesRequest() {
-            String body = """
-                    {
-                      "memberId": 4,
-                      "amount": 80.00,
-                      "paymentMethod": "CREDIT_CARD"
-                    }
-                    """;
-
             given()
                 .contentType(ContentType.JSON)
-                .body(body)
+                .body(Fixture.getPaymentRequest(4L, new BigDecimal("80.00"), "CREDIT_CARD"))
             .when()
                 .post("/payments")
             .then()
@@ -119,17 +89,9 @@ class PaymentResourceTest extends IntegrationBase {
         @Test
         @DisplayName("201 – payment id is generated (non-null)")
         void paymentIdIsGenerated() {
-            String body = """
-                    {
-                      "memberId": 4,
-                      "amount": 95.00,
-                      "paymentMethod": "BANK_TRANSFER"
-                    }
-                    """;
-
             given()
                 .contentType(ContentType.JSON)
-                .body(body)
+                .body(Fixture.getPaymentRequest(4L, new BigDecimal("95.00"), "BANK_TRANSFER"))
             .when()
                 .post("/payments")
             .then()
@@ -140,17 +102,9 @@ class PaymentResourceTest extends IntegrationBase {
         @Test
         @DisplayName("404 – returns 404 when the member does not exist")
         void returns404ForNonExistentMember() {
-            String body = """
-                    {
-                      "memberId": 9999,
-                      "amount": 50.00,
-                      "paymentMethod": "CREDIT_CARD"
-                    }
-                    """;
-
             given()
                 .contentType(ContentType.JSON)
-                .body(body)
+                .body(Fixture.getPaymentRequest(9999L, new BigDecimal("50.00"), "CREDIT_CARD"))
             .when()
                 .post("/payments")
             .then()

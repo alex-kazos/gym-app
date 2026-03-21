@@ -152,3 +152,17 @@ INSERT INTO payments (id, billing_month, payment_status, total_amount, member_id
 INSERT INTO payments (id, billing_month, payment_status, total_amount, member_id) VALUES (7, '2026-03-01', 'PAID', 80.00, 2);
 -- Charlie: 50 (base) + 30 (Yoga attended pay-per: 15 + 15) + 10 (Cross-training attended) + 5 (Cross-training NO_SHOW) = 95
 INSERT INTO payments (id, billing_month, payment_status, total_amount, member_id) VALUES (8, '2026-03-01', 'PAID', 95.00, 3);
+
+ALTER SEQUENCE IF EXISTS members_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS subscription_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS payments_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS gyms_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS owners_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS trainers_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS rooms_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS register_request_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS group_class_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS group_class_subscriptions_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS group_sessions_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS bookings_seq RESTART WITH 1000;
+ALTER SEQUENCE IF EXISTS attendance_records_seq RESTART WITH 1000;
