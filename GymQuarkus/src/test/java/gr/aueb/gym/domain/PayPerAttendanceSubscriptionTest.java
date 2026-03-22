@@ -334,6 +334,49 @@ class PayPerAttendanceSubscriptionTest {
         }
 
         @Test
+        @DisplayName("Charges for different section if it has same program type")
+        void chargesForDifferentSectionSameType() {
+            GroupClass ownClass = new GroupClass();
+            ownClass.setProgramType(ProgramType.YOGA);
+            
+            GroupClass otherClass = new GroupClass();
+            otherClass.setProgramType(ProgramType.YOGA);
+
+            PayPerAttendanceSubscription ppas = new PayPerAttendanceSubscription(BigDecimal.valueOf(15), BigDecimal.valueOf(5));
+            ppas.setGroupClass(ownClass);
+
+            // Booking is for otherClass, but same type YOGA
+            GroupSession otherSession = sessionFor(otherClass, IN_MONTH);
+            List<Booking> bookings = List.of(bookingWith(otherSession, AttendanceStatus.ATTENDED));
+
+            BigDecimal result = ppas.calculateFee(bookings, BILLING_MONTH);
+
+            assertEquals(BigDecimal.valueOf(15), result,
+                    "Should charge for different section of same program type");
+        }
+
+        @Test
+        @DisplayName("Ignores bookings for different program type")
+        void ignoresDifferentProgramType() {
+            GroupClass ownClass = new GroupClass();
+            ownClass.setProgramType(ProgramType.YOGA);
+            
+            GroupClass otherClass = new GroupClass();
+            otherClass.setProgramType(ProgramType.SPINNING);
+
+            PayPerAttendanceSubscription ppas = new PayPerAttendanceSubscription(BigDecimal.valueOf(15), BigDecimal.valueOf(5));
+            ppas.setGroupClass(ownClass);
+
+            GroupSession otherSession = sessionFor(otherClass, IN_MONTH);
+            List<Booking> bookings = List.of(bookingWith(otherSession, AttendanceStatus.ATTENDED));
+
+            BigDecimal result = ppas.calculateFee(bookings, BILLING_MONTH);
+
+            assertEquals(BigDecimal.ZERO, result,
+                    "Should not charge for different program type");
+        }
+
+        @Test
         @DisplayName("Ignores bookings with no AttendanceRecord (not yet marked)")
         void ignoresBookingsWithoutAttendanceRecord() {
             PayPerAttendanceSubscription ppas = subscription(BigDecimal.valueOf(10), BigDecimal.valueOf(3));

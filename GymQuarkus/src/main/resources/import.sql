@@ -43,9 +43,9 @@ INSERT INTO register_request (id, dateTime, decision_type, member_id) VALUES (4,
 
 -- --- PROGRAM DEFINITIONS (Group Classes) ---
 -- Name uses ProgramType enum names
-INSERT INTO group_class (id, name, week_day, capacity, gym_id, trainer_id) VALUES (1, 'YOGA', 'MONDAY', 15, 1, 1);
-INSERT INTO group_class (id, name, week_day, capacity, gym_id, trainer_id) VALUES (2, 'CROSS_TRAINING', 'WEDNESDAY', 20, 1, 2);
-INSERT INTO group_class (id, name, week_day, capacity, gym_id, trainer_id) VALUES (3, 'SPINNING', 'FRIDAY', 10, 1, 2);
+INSERT INTO group_class (id, name, week_day, start_time, capacity, gym_id, trainer_id, room_id) VALUES (1, 'YOGA', 'MONDAY', '09:00:00', 15, 1, 1, 1);
+INSERT INTO group_class (id, name, week_day, start_time, capacity, gym_id, trainer_id, room_id) VALUES (2, 'CROSS_TRAINING', 'WEDNESDAY', '18:00:00', 20, 1, 2, 1);
+INSERT INTO group_class (id, name, week_day, start_time, capacity, gym_id, trainer_id, room_id) VALUES (3, 'SPINNING', 'FRIDAY', '20:00:00', 10, 1, 2, 2);
 
 -- --- SUBSCRIPTIONS ---
 -- Alice (Jan - March)

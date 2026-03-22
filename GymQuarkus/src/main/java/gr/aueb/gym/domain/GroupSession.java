@@ -32,8 +32,10 @@ public class GroupSession {
     @JoinColumn(name = "room_id", nullable = false, referencedColumnName = "id")
     private Room room;
 
+    @Column(name = "capacity")
+    private Integer capacity;
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "groupSession")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "groupSession", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Booking> bookings = new HashSet<>();
 
 
@@ -99,17 +101,24 @@ public class GroupSession {
 
 
 
-    public boolean isFull() {
-        if (groupClass == null) {
-            return false;
-        }
-        
-        int effectiveCapacity = groupClass.getCapacity();
+    public Integer getCapacity() {
+        return capacity;
+    }
+
+    public void setCapacity(Integer capacity) {
+        this.capacity = capacity;
+    }
+
+    public int getEffectiveCapacity() {
+        int cap = (capacity != null) ? capacity : (groupClass != null ? groupClass.getCapacity() : 0);
         if (room != null && room.getCapacity() > 0) {
-            effectiveCapacity = Math.min(effectiveCapacity, room.getCapacity());
+            cap = Math.min(cap, room.getCapacity());
         }
-        
-        return bookings.size() >= effectiveCapacity;
+        return cap;
+    }
+
+    public boolean isFull() {
+        return bookings.size() >= getEffectiveCapacity();
     }
 
 
@@ -127,9 +136,18 @@ public class GroupSession {
         }
 
         boolean hasClassSub = member.getSubscriptions().stream()
-                .filter(s -> s.isActive(this.date))
-                .flatMap(s -> s.getGroupSubscriptions().stream())
-                .anyMatch(gs -> gs.getGroupClass().equals(this.groupClass));
+                .filter(subscription -> subscription.isActive(this.date))
+                .flatMap(subscription -> subscription.getGroupSubscriptions().stream())
+                .anyMatch(groupClassSubscription -> {
+                    if (groupClassSubscription instanceof PayPerAttendanceSubscription) {
+                        ProgramType subType = groupClassSubscription.getGroupClass().getProgramType();
+                        ProgramType sessionType = this.groupClass.getProgramType();
+                        if (subType != null && sessionType != null) {
+                            return subType.equals(sessionType);
+                        }
+                    }
+                    return groupClassSubscription.getGroupClass().equals(this.groupClass);
+                });
 
         if (!hasClassSub) {
             return false;
