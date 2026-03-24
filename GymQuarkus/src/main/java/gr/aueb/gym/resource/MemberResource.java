@@ -1,21 +1,21 @@
 package gr.aueb.gym.resource;
 
 import gr.aueb.gym.domain.*;
-import gr.aueb.gym.persistence.MemberRepository;
-import gr.aueb.gym.persistence.PaymentRepository;
 import gr.aueb.gym.persistence.RegisterRequestRepository;
-import gr.aueb.gym.persistence.SubscriptionRepository;
-import gr.aueb.gym.representation.MemberMapper;
 import gr.aueb.gym.representation.MemberRepresentation;
+import gr.aueb.gym.representation.RegisterRequestMapper;
 import gr.aueb.gym.resource.dto.InvoiceResponse;
 import gr.aueb.gym.resource.dto.SubscriptionRequest;
 import gr.aueb.gym.resource.dto.SubscriptionResponse;
-import jakarta.enterprise.context.RequestScoped;
+import gr.aueb.gym.persistence.MemberRepository;
+import gr.aueb.gym.representation.MemberMapper;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import gr.aueb.gym.persistence.PaymentRepository;
+import gr.aueb.gym.persistence.SubscriptionRepository;
 import jakarta.ws.rs.core.UriBuilder;
 
 import java.math.BigDecimal;
@@ -27,35 +27,39 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Path("members")
+@Path("/members")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@RequestScoped
 public class MemberResource {
 
     @Inject
-    MemberMapper memberMapper;
+    RegisterRequestRepository registerRequestRepository;
+
+    @Inject
+    RegisterRequestMapper registerRequestMapper;
 
     @Inject
     MemberRepository memberRepository;
 
     @Inject
-    SubscriptionRepository subscriptionRepository;
-
-    @Inject
     PaymentRepository paymentRepository;
 
     @Inject
-    RegisterRequestRepository registerRequestRepository;
+    MemberMapper memberMapper;
+
+    @Inject
+    SubscriptionRepository subscriptionRepository;
 
     @GET
-    public List<MemberRepresentation> listAll() {
-        return memberMapper.toRepresentationList(memberRepository.listAll());
+    public List<MemberRepresentation> getAllMembers() {
+        return memberRepository.listAll().stream()
+                .map(memberMapper::toRepresentation)
+                .toList();
     }
 
     @GET
-    @Path("/{id:[0-9]+}")
-    public Response get(@PathParam("id") Long id) {
+    @Path("/{id}")
+    public Response getMember(@PathParam("id") Long id) {
         Member member = memberRepository.findById(id);
         if (member == null) {
             return Response.status(Response.Status.NOT_FOUND).build();
@@ -63,11 +67,12 @@ public class MemberResource {
         return Response.ok(memberMapper.toRepresentation(member)).build();
     }
 
+
     @POST
     @Transactional
-    public Response create(MemberRepresentation representation) {
+    public Response createRequest(MemberRepresentation representation) {
         if (representation.email == null) {
-            throw new RuntimeException();
+            return Response.status(Response.Status.BAD_REQUEST).entity("Email is required").build();
         }
 
         Member member = memberMapper.toModel(representation);
@@ -78,12 +83,46 @@ public class MemberResource {
                 DecisionType.PENDING,
                 member
         );
+
         member.addRegisterRequest(registerRequest);
         registerRequestRepository.persist(registerRequest);
 
-        URI uri = UriBuilder.fromResource(MemberResource.class).path(String.valueOf(member.getId())).build();
-        return Response.created(uri).entity(memberMapper.toRepresentation(member)).build();
+        URI uri = UriBuilder.fromResource(RegisterRequestResource.class)
+                .path(String.valueOf(registerRequest.getId()))
+                .build();
+
+        return Response.created(uri).entity(registerRequestMapper.toRepresentation(registerRequest)).build();
     }
+
+
+    @PUT
+    @Path("/{id}")
+    @Transactional
+    public Response updateMember(@PathParam("id") Long id, MemberRepresentation representation) {
+        Member member = memberRepository.findById(id);
+        if (member == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        member.getPersonalInfo().setFirstName(representation.firstName);
+        member.getPersonalInfo().setLastName(representation.lastName);
+        member.getPersonalInfo().setEmail(representation.email);
+
+        return Response.ok(memberMapper.toRepresentation(member)).build();
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @Transactional
+    public Response delete(@PathParam("id") Long id) {
+        boolean deleted = memberRepository.deleteById(id);
+        if (deleted) {
+            return Response.noContent().build();
+        }
+        return Response.status(Response.Status.NOT_FOUND).build();
+    }
+
+
 
     @POST
     @Path("/{id:[0-9]+}/subscriptions")
@@ -148,14 +187,14 @@ public class MemberResource {
 
         // We assume payments represent invoices here
         List<Payment> payments = paymentRepository.list("member", member);
-        
+
         List<InvoiceResponse> invoices = new ArrayList<>();
         for (Payment payment : payments) {
             InvoiceResponse invoice = calculateInvoiceBreakdown(member, payment.getMonth());
             invoice.status = payment.getPaymentStatus().name();
             invoices.add(invoice);
         }
-        
+
         return invoices;
     }
 

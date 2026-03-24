@@ -1,32 +1,37 @@
 package gr.aueb.gym.representation;
-
 import gr.aueb.gym.domain.Member;
-import org.mapstruct.InjectionStrategy;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import gr.aueb.gym.domain.PersonalInfo;
+import jakarta.enterprise.context.ApplicationScoped;
 
-import java.util.List;
+@ApplicationScoped
+public class MemberMapper {
 
-/**
- * MapStruct implementation of Member mapping logic.
- */
-@Mapper(componentModel = "jakarta", injectionStrategy = InjectionStrategy.CONSTRUCTOR)
-public interface MemberMapper {
+    public Member toModel(MemberRepresentation representation) {
+        if (representation == null) {
+            return null;
+        }
 
-    @Mapping(source = "personalInfo.firstName", target = "firstName")
-    @Mapping(source = "personalInfo.lastName", target = "lastName")
-    @Mapping(source = "personalInfo.email", target = "email")
-    MemberRepresentation toRepresentation(Member member);
+        Member member = new Member();
+        member.setPersonalInfo(new PersonalInfo(
+                representation.firstName,
+                representation.lastName,
+                representation.email
+        ));
 
-    @Mapping(target = "personalInfo.firstName", source = "firstName")
-    @Mapping(target = "personalInfo.lastName", source = "lastName")
-    @Mapping(target = "personalInfo.email", source = "email")
-    @Mapping(target = "registerRequest", ignore = true)
-    @Mapping(target = "bookings", ignore = true)
-    @Mapping(target = "subscriptions", ignore = true)
-    @Mapping(target = "attendanceRecords", ignore = true)
-    @Mapping(target = "groupClassSubscriptions", ignore = true)
-    Member toModel(MemberRepresentation representation);
+        return member;
+    }
 
-    List<MemberRepresentation> toRepresentationList(List<Member> members);
+    public MemberRepresentation toRepresentation(Member member) {
+        if (member == null) {
+            return null;
+        }
+
+        MemberRepresentation representation = new MemberRepresentation();
+        representation.id = member.getId();
+        representation.firstName = member.getPersonalInfo().getFirstName();
+        representation.lastName = member.getPersonalInfo().getLastName();
+        representation.email = member.getPersonalInfo().getEmail();
+
+        return representation;
+    }
 }

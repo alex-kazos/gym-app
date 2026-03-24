@@ -30,8 +30,8 @@ public class GroupClass {
     @Column(name = "capacity")
     private int capacity;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "trainer_id", referencedColumnName = "id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trainer_id", referencedColumnName = "id")
     private Trainer trainer;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
