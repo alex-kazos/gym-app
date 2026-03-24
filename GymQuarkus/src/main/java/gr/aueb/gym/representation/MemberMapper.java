@@ -1,35 +1,37 @@
 package gr.aueb.gym.representation;
-
 import gr.aueb.gym.domain.Member;
-import gr.aueb.gym.persistence.MemberRepository;
-import jakarta.inject.Inject;
-import org.mapstruct.InjectionStrategy;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import gr.aueb.gym.domain.PersonalInfo;
+import jakarta.enterprise.context.ApplicationScoped;
 
-import java.util.List;
+@ApplicationScoped
+public class MemberMapper {
 
-@Mapper(componentModel = "jakarta",
-        injectionStrategy = InjectionStrategy.CONSTRUCTOR)
-public abstract class MemberMapper {
+    public Member toModel(MemberRepresentation representation) {
+        if (representation == null) {
+            return null;
+        }
 
-    @Inject
-    MemberRepository memberRepository;
+        Member member = new Member();
+        member.setPersonalInfo(new PersonalInfo(
+                representation.firstName,
+                representation.lastName,
+                representation.email
+        ));
 
-    @Mapping(target = "firstName", source = "personalInfo.firstName")
-    @Mapping(target = "lastName", source = "personalInfo.lastName")
-    @Mapping(target = "email", source = "personalInfo.email")
-    public abstract MemberRepresentation toRepresentation(Member member);
+        return member;
+    }
 
-    @Mapping(target = "personalInfo.firstName", source = "firstName")
-    @Mapping(target = "personalInfo.lastName", source = "lastName")
-    @Mapping(target = "personalInfo.email", source = "email")
-    @Mapping(target = "bookings", ignore = true)
-    @Mapping(target = "registerRequest", ignore = true)
-    @Mapping(target = "subscriptions", ignore = true)
-    @Mapping(target = "attendanceRecords", ignore = true)
-    public abstract Member toModel(MemberRepresentation representation);
+    public MemberRepresentation toRepresentation(Member member) {
+        if (member == null) {
+            return null;
+        }
 
-    public abstract List<MemberRepresentation> toRepresentationList(List<Member> members);
+        MemberRepresentation representation = new MemberRepresentation();
+        representation.id = member.getId();
+        representation.firstName = member.getPersonalInfo().getFirstName();
+        representation.lastName = member.getPersonalInfo().getLastName();
+        representation.email = member.getPersonalInfo().getEmail();
 
+        return representation;
+    }
 }

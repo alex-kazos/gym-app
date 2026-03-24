@@ -18,7 +18,7 @@ public class IntegrationBase {
 
     @Transactional
     @BeforeEach
-    public void initDb()  {
+    public void initDb() {
         InputStream in = Thread.currentThread().getContextClassLoader().getResourceAsStream("import.sql");
         String sql = convertStreamToString(in);
         try {
@@ -27,14 +27,30 @@ public class IntegrationBase {
             throw new RuntimeException(e);
         }
 
-        em.createNativeQuery(sql).executeUpdate();
+        // Split on semicolons and execute each statement individually.
+        // Necessary because H2 does not reliably support multi-statement batches
+        // with cross-statement FK dependencies via a single prepareStatement call.
+        for (String raw : sql.split(";")) {
+            // Strip comment lines (lines starting with --) and trim whitespace
+            StringBuilder cleaned = new StringBuilder();
+            for (String line : raw.split("\\R")) {
+                String trimmedLine = line.trim();
+                if (!trimmedLine.startsWith("--")) {
+                    cleaned.append(line).append("\n");
+                }
+            }
+            String statement = cleaned.toString().trim();
+            if (statement.isEmpty()) {
+                continue;
+            }
+            em.createNativeQuery(statement).executeUpdate();
+            em.flush();
+        }
     }
-
 
     private String convertStreamToString(InputStream in) {
         @SuppressWarnings("resource")
-        Scanner s = new Scanner(in,"UTF-8").useDelimiter("\\A");
+        Scanner s = new Scanner(in, "UTF-8").useDelimiter("\\A");
         return s.hasNext() ? s.next() : "";
     }
 }
-

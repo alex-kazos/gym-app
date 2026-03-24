@@ -243,6 +243,100 @@ class GroupSessionTest {
     }
 
     // -------------------------------------------------
+    // New Logic Tests (Capacity & Program Types)
+    // -------------------------------------------------
+
+    @Test
+    void effectiveCapacityUsesRoomLimit() {
+        // Room cap = 2, Class cap = 5
+        assertEquals(2, session.getEffectiveCapacity());
+    }
+
+    @Test
+    void effectiveCapacityUsesClassLimit() {
+        room.setCapacity(10);
+        // Room cap = 10, Class cap = 5
+        assertEquals(5, session.getEffectiveCapacity());
+    }
+
+    @Test
+    void effectiveCapacityUsesSessionOverride() {
+        session.setCapacity(3);
+        room.setCapacity(10);
+        // Session cap = 3, Room cap = 10, Class cap = 5
+        assertEquals(3, session.getEffectiveCapacity());
+    }
+
+    @Test
+    void effectiveCapacityRespectsRoomEvenWithOverride() {
+        session.setCapacity(10);
+        room.setCapacity(2);
+        // Session cap = 10, but Room only fits 2
+        assertEquals(2, session.getEffectiveCapacity());
+    }
+
+    @Test
+    void canBookWithPayPerAttendanceDifferentSectionSameType() {
+        // Setup another GroupClass of same type (e.g. YOGA)
+        GroupClass otherClass = new GroupClass();
+        otherClass.setId(2L);
+        otherClass.setProgramType(ProgramType.YOGA);
+        groupClass.setProgramType(ProgramType.YOGA); // Current session class is YOGA
+
+        Member m = createValidMember(30L);
+        m.getSubscriptions().forEach(s -> {
+            s.getGroupSubscriptions().clear();
+            PayPerAttendanceSubscription ppa = new PayPerAttendanceSubscription();
+            ppa.setGroupClass(otherClass); // Subscribed to other section
+            s.addGroupSubscriptions(ppa);
+        });
+
+        // Should be allowed to book because program type matches
+        assertTrue(session.canBook(m));
+    }
+
+    @Test
+    void cannotBookWithPayPerAttendanceDifferentType() {
+        GroupClass otherClass = new GroupClass();
+        otherClass.setId(2L);
+        otherClass.setProgramType(ProgramType.SPINNING);
+        groupClass.setProgramType(ProgramType.YOGA);
+
+        Member m = createValidMember(31L);
+        m.getSubscriptions().forEach(s -> {
+            s.getGroupSubscriptions().clear();
+            PayPerAttendanceSubscription ppa = new PayPerAttendanceSubscription();
+            ppa.setGroupClass(otherClass);
+            s.addGroupSubscriptions(ppa);
+        });
+
+        assertFalse(session.canBook(m));
+    }
+
+    @Test
+    void cannotBookWithPendingRegistration() {
+        member1.getRegisterRequest().setDecision(DecisionType.PENDING);
+        assertFalse(session.canBook(member1));
+    }
+
+    @Test
+    void cannotBookWithExpiredBaseSubscription() {
+        member1.getSubscriptions().forEach(s -> s.setEndDate(LocalDate.now().minusDays(1)));
+        assertFalse(session.canBook(member1));
+    }
+
+    @Test
+    void isFullRespectsEffectiveCapacity() {
+        session.setCapacity(1);
+        room.setCapacity(10);
+        
+        Booking b1 = new Booking();
+        session.addBooking(member1, b1);
+        
+        assertTrue(session.isFull());
+    }
+
+    // -------------------------------------------------
     // Helpers
     // -------------------------------------------------
 
