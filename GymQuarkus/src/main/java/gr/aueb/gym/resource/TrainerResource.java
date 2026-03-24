@@ -29,6 +29,9 @@ public class TrainerResource {
     @Inject
     GroupClassRepository groupClassRepository;
 
+    @Inject
+    gr.aueb.gym.persistence.GymRepository gymRepository;
+
     @GET
     public List<TrainerRepresentation> getAllTrainers() {
         return trainerRepository.listAll().stream()
@@ -50,6 +53,7 @@ public class TrainerResource {
     @Transactional
     public Response createTrainer(TrainerRepresentation representation) {
         Trainer trainer = trainerMapper.toModel(representation);
+        trainer.setGym(gymRepository.findById(1L));
 
         trainerRepository.persist(trainer);
 
